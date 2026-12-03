@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한 장씩 넘겼어 · 피싱 피해 가족의 기록</title>
+<meta name="description" content="엄마가 당한 피싱 사건을 그린 만화와 노래로 만든 공익 키네틱 가사. 가족 사칭 메시지, 지급정지(112·은행), 피해구제(1332), 증거 보존, 채권소멸 공고 2개월과 14일 환급, 소송까지 3년의 기록과 오늘 할 일.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="한 장씩 넘겼어 · 피싱 피해 가족의 기록">
+<meta property="og:description" content="한 통의 카톡에서 시작된 일. 보냈다면 바로 112·은행 지급정지, 1332 피해구제. 부모님께 오늘 안부 전화.">
+<meta property="og:image" content="https://iontiger.github.io/motion/17/poster.jpg">
+<meta property="og:url" content="https://iontiger.github.io/motion/17/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#22305A">
+<style>
+  @font-face { font-family: "PretendardV"; src: url(fonts/pretendard-sub.woff2) format("woff2"); font-weight: 45 920; font-display: swap; }
+  @font-face { font-family: "BlackHanSans"; src: url(fonts/blackhansans-sub.woff2) format("woff2"); font-display: swap; }
+  @font-face { font-family: "Jua"; src: url(fonts/jua-sub.woff2) format("woff2"); font-display: swap; }
+  :root {
+    --bg: #141B30;
+    --panel: #222C4A;
+    --line: #3A4668;
+    --ink: #EEF2F8;
+    --dim: rgba(238, 242, 248, 0.62);
+    --accent: #FFE15A;
+    --rose: #E0473C;
+    --font: "PretendardV", "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: radial-gradient(ellipse at 70% 40%, rgba(255, 225, 90, 0.10), transparent 55%), var(--bg);
+    color: var(--ink);
+    font-family: var(--font);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 14px; padding: 16px; min-height: 100vh;
+  }
+  header {
+    width: min(100%, calc((100vh - 170px) * 16 / 9), 1600px);
+    display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap;
+  }
+  header h1 { margin: 0; font: 400 26px "BlackHanSans", var(--font); letter-spacing: -0.01em; }
+  header h1 i { color: var(--accent); font: normal 400 17px var(--font); letter-spacing: 0.02em; margin-left: 6px; }
+  header span { font-size: 12px; font-weight: 600; color: var(--dim); }
+  #stage {
+    position: relative;
+    width: min(100%, calc((100vh - 170px) * 16 / 9), 1600px);
+    aspect-ratio: 16 / 9;
+    border-radius: 14px; overflow: hidden;
+    background: #22305A;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, .45), 0 0 0 1px rgba(255, 225, 90, .25);
+  }
+  #stage:fullscreen { width: 100vw; height: 100vh; border-radius: 0; aspect-ratio: auto; box-shadow: none; background: #000; }
+  #out { display: block; width: 100%; height: 100%; object-fit: contain; cursor: pointer; }
+  #overlay {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+    background: radial-gradient(ellipse at center, rgba(15, 36, 43, .05), rgba(8, 20, 24, .55));
+    backdrop-filter: blur(2px);
+    transition: opacity .35s ease;
+  }
+  #overlay.hidden { opacity: 0; pointer-events: none; }
+  #bigPlay {
+    width: clamp(64px, 9vw, 104px); aspect-ratio: 1; border-radius: 50%;
+    border: 0; background: var(--accent); cursor: pointer; box-shadow: 0 0 0 10px rgba(255, 225, 90, .18), 0 10px 40px rgba(255, 225, 90, .4);
+    display: grid; place-items: center;
+    animation: pulse 1.8s infinite;
+    opacity: .4; pointer-events: none; transition: opacity .3s, transform .2s;
+  }
+  body.ready #bigPlay { opacity: 1; pointer-events: auto; }
+  #bigPlay:hover { transform: scale(1.06); }
+  #bigPlay svg { width: 38%; height: 38%; margin-left: 8%; fill: #121726; }
+  @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+  .ov-title { font: 400 clamp(18px, 2.6vw, 34px) "BlackHanSans", var(--font); text-align: center; padding: 8px 24px; color: #FFF1DC; background: rgba(15, 36, 43, .78); border-radius: 999px; }
+  .ov-sub { font-size: clamp(10px, 1.1vw, 13px); font-weight: 700; color: #FFF1DC; background: rgba(15, 36, 43, .7); padding: 4px 12px; border-radius: 999px; text-align: center; }
+  #status { font-size: 12px; font-weight: 800; color: #FFF1DC; min-height: 1em; }
+  .controls {
+    width: min(100%, calc((100vh - 170px) * 16 / 9), 1600px);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .controls button {
+    flex: none; height: 40px; min-width: 40px; padding: 0 13px;
+    border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+    font: 700 13px var(--font); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .controls button:hover { border-color: var(--accent); }
+  .controls button svg { width: 16px; height: 16px; fill: currentColor; }
+  #btnPlay[data-state="play"] .i-pause, #btnPlay[data-state="pause"] .i-play { display: none; }
+  #btnExport { background: var(--accent); color: #121726; border-color: var(--accent); }
+  #time { font-size: 12px; font-weight: 700; color: var(--dim); white-space: nowrap; min-width: 92px; text-align: center; font-variant-numeric: tabular-nums; }
+  .track { position: relative; flex: 1; min-width: 80px; height: 40px; display: flex; align-items: center; }
+  #scrub { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 3px; margin: 0;
+    background: linear-gradient(90deg, var(--accent) var(--p, 0%), rgba(234, 247, 246, .16) var(--p, 0%)); cursor: pointer; }
+  #scrub::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: #FFF1DC; border: 3px solid var(--accent); }
+  #scrub::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: #FFF1DC; border: 3px solid var(--accent); }
+  #marks { position: absolute; left: 0; right: 0; top: 0; height: 12px; pointer-events: none; }
+  .mark { position: absolute; top: -6px; transform: translateX(-50%); pointer-events: auto; white-space: nowrap;
+    font: 700 10px var(--font) !important; color: var(--dim) !important; background: none !important; border: 0 !important; box-shadow: none !important;
+    height: 14px !important; min-width: 0 !important; padding: 0 2px !important; }
+  .mark:first-child { transform: none; }
+  .mark:hover { color: var(--accent) !important; transform: translateX(-50%); }
+  .mark:first-child:hover { transform: none; }
+  #exportModal { position: fixed; inset: 0; background: rgba(8, 20, 24, .65); display: grid; place-items: center; z-index: 10; }
+  #exportModal.hidden { display: none; }
+  .ex-card { width: min(420px, calc(100vw - 32px)); background: #F2FBFA; color: #173A44; border-radius: 22px; padding: 22px; }
+  .ex-card h2 { margin: 0 0 6px; font: 400 20px "BlackHanSans", var(--font); letter-spacing: -0.02em; }
+  .ex-card p { margin: 0 0 16px; font-size: 13px; color: rgba(23, 58, 68, .7); }
+  .ex-track { height: 8px; border-radius: 4px; background: rgba(23, 58, 68, .12); overflow: hidden; }
+  #exportBar { height: 100%; width: 0; background: linear-gradient(90deg, var(--rose), var(--accent)); }
+  #exportLabel { margin-top: 10px; font-size: 12px; font-weight: 700; color: rgba(23, 58, 68, .7); }
+  footer { width: min(100%, calc((100vh - 170px) * 16 / 9), 1600px); font-size: 11px; color: var(--dim); line-height: 1.6; }
+  footer a { color: var(--ink); }
+  @media (max-width: 640px) {
+    #marks, .ov-sub { display: none; }
+    #overlay { gap: 10px; }
+    .ov-title { font-size: 15px; }
+    .controls { flex-wrap: wrap; }
+    .track { order: -1; flex-basis: 100%; }
+    .controls .lbl { display: none; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1>한 장씩 넘겼어 <i>피싱 피해, 한 가족의 기록</i></h1>
+    <span>공익 키네틱 가사 · 노래 아울러 · 3분 13초</span>
+  </header>
+
+  <div id="stage">
+    <canvas id="out" width="1920" height="1080" aria-label="피싱 피해 가족의 기록을 그린 만화 컷이 가사 한 줄마다 한 장씩 넘어가고, 오른쪽 메모에 대처법(112·은행 지급정지, 1332 피해구제, 증거 보존, 서류와 환급 절차, 오늘 할 일)이 함께 나옵니다"></canvas>
+    <div id="overlay">
+      <button id="bigPlay" aria-label="재생">
+        <svg viewBox="0 0 24 24"><path d="M5 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 5 3.5z"/></svg>
+      </button>
+      <div class="ov-title">한 장씩 넘겼어</div>
+      <div class="ov-sub">사운드를 켜고 보세요 · SPACE 재생/정지 · ←/→ 두 마디 이동 · F 전체화면</div>
+      <div id="status">불러오는 중…</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button id="btnPlay" data-state="play" aria-label="재생">
+      <svg class="i-play" viewBox="0 0 24 24"><path d="M6 4v16l14-8z"/></svg>
+      <svg class="i-pause" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+    </button>
+    <button id="btnRestart" aria-label="처음부터">
+      <svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>
+    </button>
+    <div id="time">0:00 / 3:13</div>
+    <div class="track">
+      <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="재생 위치">
+      <div id="marks"></div>
+    </div>
+    <button id="btnFull" aria-label="전체화면">
+      <svg viewBox="0 0 24 24"><path d="M4 9V4h5v2H6v3zm10-5h6v5h-2V6h-4zM4 15h2v3h3v2H4zm14 3v-3h2v5h-6v-2z"/></svg>
+    </button>
+    <button id="btnExport"><svg viewBox="0 0 24 24"><path d="M12 3v11l4-4 1.4 1.4L12 17.8 6.6 11.4 8 10l4 4V3zM4 19h16v2H4z"/></svg><span class="lbl">MP4 저장</span></button>
+  </div>
+
+  <footer>
+    <b>돈을 보냈다면 바로</b> ☎112(경찰) 또는 송금한 은행 콜센터에 지급정지를 요청하고, ☎1332(금융감독원)에서 피해구제 절차를 상담하세요. 지급정지 뒤 3영업일 안에 사건사고사실확인원·피해구제신청서·신분증을 은행에 내야 하고, 금감원의 채권소멸 공고(2개월)에 이의가 없으면 14일 안에 환급금이 정해집니다(계좌에 남은 돈 안에서). 링크나 앱을 눌렀다면 비행기 모드로 바꾸거나 전원을 끄고, 문자·대화·통화 녹음은 지우지 말고 보관하세요.<br>
+    실제 피해 가족의 만화 기록(아울러)과 노래 &lsquo;한 장씩 넘겼어&rsquo;(아울러, Suno로 제작)로 만든 공익 영상입니다. 이름·계좌 등 개인정보와 범인 신원은 싣지 않았고, 화면 속 메시지는 예시입니다. 가사는 노래의 보컬을 분리해 음절마다 시간을 맞췄습니다(99.7 BPM). 대응 안내: 경찰청·금융감독원 안내(2026년 기준). 폰트: Pretendard, 검은고딕(Black Han Sans), 주아, 개구 (모두 SIL OFL).
+  </footer>
+
+  <div id="exportModal" class="hidden">
+    <div class="ex-card">
+      <h2>MP4로 저장 중</h2>
+      <p>1920×1080 · 60fps · H.264 + AAC. 영상을 프레임 단위로 다시 렌더링하고 노래를 함께 담습니다. 3분 13초 분량이라 몇 분 걸릴 수 있어요.</p>
+      <div class="ex-track"><div id="exportBar"></div></div>
+      <div id="exportLabel">준비 중…</div>
+    </div>
+  </div>
+
+  <script src="vendor/mp4-muxer.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/lyrics.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/scenes.js"></script>
+  <script src="js/type.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
