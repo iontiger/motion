@@ -108,7 +108,7 @@ const SHOTS = PLAN.map(([b0, fn, o, li], i) => ({ b0, b1: i + 1 < PLAN.length ? 
 for (const s of SHOTS) if (s.L && (s.o.words || s.o.from1)) { const a = s.o.from1 || 0, b = s.o.words || 99, L = s.L; s.L = { ...L, syl: L.syl.filter((x) => x.w >= a && x.w < b).map((x) => ({ ...x, w: x.w - a })), words: L.words.slice(a, b) }; }
 { const seen = new Set(PLAN.map((p) => p[3]).filter((x) => x != null)); LINES.forEach((L) => { if (!seen.has(L.i)) throw new Error('line without a shot: ' + L.words.join(' ')); }); }
 const SECTS = [['Intro', 0], ['Verse 1', 16], ['Chorus 1', 64], ['Dance', 96], ['Verse 2', 112], ['Chorus 2', 144], ['Bridge', 176], ['Break · Final', 208], ['Dance', 272]].map(([name, b]) => ({ name, t: b ? timeOf(b) : 0 }));
-const HITS = [[16, 1], [20, 0.35, 0], [24, 0.35, 0], [28, 0.35, 0], [36, 0.35, 0], [68, 1], [96, 1.4], [116, 0.6], [148, 1.1], [184, 0.8], [214, 1.6], [220, 1], [248, 1.4], [272, 1.6]]; // the drums come back
+const HITS = [[16, 1], [20, 0.35, 0], [24, 0.35, 0], [28, 0.35, 0], [36, 0.35, 0], [68, 1], [96, 1.4], [116, 0.6], [148, 1.1], [184, 0.8], [214, 1.6, 0.2], [220, 1], [248, 1.4], [272, 1.6]]; // the drums come back: [beat, zoom kick, white flash 0..1]
 
 function glitch(B, a, b) { // torn picture on the stutter fills
   if (B < a || B >= b) return; const n = Math.floor(B * 4), y0 = []; for (let i = 0; i < 9; i++) y0.push(i * 120); g.setTransform(1, 0, 0, 1, 0, 0);

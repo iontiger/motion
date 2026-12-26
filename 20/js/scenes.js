@@ -120,7 +120,7 @@ function dancing(list, q, seq) {
   const { t, B, w, o } = q, k = kickE(w), b = q.brk, air = b && b[2] === 'look' ? outCubic(pr(B, b[0] - 0.42, b[0])) : 0, res = [];
   for (const c of list) {
     const d = t - c.s.t, A = arrive(o.in || 'slam', d, c.s.i); if (!A) continue;
-    let P = toPx(moveAt(seq, w, c.i, c.n), c, (o.amp || 1) * smooth((d - 0.1) / 0.22)); if (air) P = blend(P, toPx(CAUGHT(c.s.i, o.seed || 0), c), air);
+    let P = toPx(moveAt(seq, w, c.i, c.n), c, (o.amp || 1) * smooth((d - 0.1) / 0.22)); if (c.fy && !c.r) P.dy *= 0.55; if (air) P = blend(P, toPx(CAUGHT(c.s.i, o.seed || 0), c), air); // the top row jumps less, so it stays in the picture
     c.P = join(P, A); c.P.sy *= 1 - 0.07 * k; res.push(c);
   }
   return res;
