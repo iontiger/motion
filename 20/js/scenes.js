@@ -1,6 +1,6 @@
 'use strict';
 /* ============================================================
-   SCENES: stage, lyric layouts, break shots. q = {t, B, b0, b1, l (beats into the shot), L (lyric line), o}
+   SCENES: stage, lyric layouts, break shots. q = {t, B, w (body clock), c (confetti clock), b0, b1, l (beats into the shot), L (lyric line), o}
    ============================================================ */
 const kickE = (B) => drum(KICK, B, 3), clapE = (B) => drum(CLAP, B, 4, 6);
 
@@ -101,7 +101,7 @@ function stage(q) {
   floor(o.fl || K.ink, o.fline || 'rgba(255,255,255,.16)');
   if (q.L) text(q, o.box || [56, 44, W - 112, 560], { in: o.in || 'slam', col: o.col || K.paper, exc: o.exc, rows: o.rows, depth: 18, swell: o.swell });
   crew(w, { form: o.form || 'vee', from: o.from, l, seq: o.seq || 'chorus', canon: o.canon });
-  if (o.conf) confetti(w * 1.0, null, o.conf);
+  if (o.conf) confetti(q.c, null, o.conf);
 }
 
 /* ---------------- lyric layouts ---------------- */
@@ -137,12 +137,12 @@ function cut(q) {
 function ring(q) {
   const { t, L, o, w } = q, n = L.syl.length; if (o.sea) sea(q.B, o.sea); else backdrop(o.bg, q.B);
   let idx = 0; for (const s of L.syl) if (t > s.t) idx = s.i + smooth((t - s.t) / 0.25); const step = 0.5, cur = idx - 1;
-  const R = 830, y0 = o.y || 560, items = L.syl.map((s) => ({ s, a: (s.i - cur) * step })).filter((x) => Math.abs(x.a) < 2.9);
-  const drawI = (it) => { const c = Math.cos(it.a), x = CX + Math.sin(it.a) * R * 1.12, dp = 0.62 + 0.38 * c, d = t - it.s.t, sz = 400 * dp, sq = Math.max(0.04, Math.abs(Math.cos(it.a * 0.92))), y = y0 + Math.sin(it.a * 1) * 70 - 90 * (1 - c) * 0.6;
-    if (d < -0.02) return; const e = 1 + 0.35 * Math.exp(-Math.max(0, d) * 8); g.save(); g.globalAlpha *= c < 0 ? 0.55 : 1; glyph(it.s.c, x - (sz * sq * e) / 2, y - (sz * e) / 2, sz * sq * e, sz * e, { col: c < 0 ? o.back || mix(o.col, K.ink, 0.5) : o.col, ex: [8 * dp, 18 * dp], exc: o.exc || K.ink }); g.restore(); };
+  const R = 830, y0 = o.y || 590, items = L.syl.map((s) => ({ s, a: (s.i - cur) * step + 0.46 })).filter((x) => Math.abs(x.a) < 2.9); // the sung syllable sits right of centre, the line trails off to the left
+  const drawI = (it) => { const c = Math.cos(it.a), x = CX + Math.sin(it.a) * R, dp = 0.76 + 0.24 * c, d = t - it.s.t, sz = 400 * dp, sq = Math.max(0.05, Math.abs(c)), y = y0 + 210 * c;
+    if (d < -0.02) return; const e = 1 + 0.35 * Math.exp(-Math.max(0, d) * 8); g.save(); glyph(it.s.c, x - (sz * sq * e) / 2, y - (sz * e) / 2, sz * sq * e, sz * e, { col: c < 0 ? o.back || mix(o.col, K.ink, 0.38) : o.col, ex: [8 * dp, 18 * dp], exc: o.exc || K.ink }); g.restore(); };
   items.sort((a, b) => Math.cos(a.a) - Math.cos(b.a)); for (const it of items) if (Math.cos(it.a) < 0.05) drawI(it);
   if (o.who != null) dancer2D(o.who, CX, 1075, 980, 0.3 * Math.sin(w * 0.4), poseAt(o.seq || 'cool', w), { sway: w });
-  g.save(); g.translate(0, o.low == null ? 235 : o.low); for (const it of items) if (Math.cos(it.a) >= 0.05) drawI(it); g.restore();
+  for (const it of items) if (Math.cos(it.a) >= 0.05) drawI(it);
 }
 // a staircase of words; the camera and the soloist climb it
 function steps(q) {
@@ -197,7 +197,7 @@ function freeze(q) {
   const S = L ? L.syl.filter((s) => s.w >= o.from) : null;
   if (S) { const cells = layout({ syl: S, words: L.words }, t, 50, 30, W - 100, 600, { split: o.split || [[o.from, L.words.length]], swell: 0.35, gap: 22 }); for (const c of cells) syl(c, t, { in: 'slam', col: o.col || K.pink, depth: 0, noflash: 1 }); }
   setCam({ ty: 1.0, yaw: lerp(o.y0 == null ? -0.42 : o.y0, o.y1 == null ? 0.38 : o.y1, p), pitch: lerp(-0.12, 0.02, p), dist: 6.4, scale: o.scale || 285, oy: 770 });
-  crew(q.w, { form: 'tight', pose: o.pose || 'look', refl: 0 }); confetti(q.w, null, 90);
+  crew(q.w, { form: 'tight', pose: o.pose || 'look', refl: 0 }); confetti(q.c, null, 90);
 }
 // two giant doors; every syllable of the drum-out pushes them open
 function door(q) {
@@ -214,7 +214,7 @@ function air(q) {
   const { t, B, L, b0, b1 } = q, p = (B - b0) / (b1 - b0); const G = [[0, 1], [1, 2], [2, 3], [3, 4]], T0 = (k) => L.syl.find((s) => s.w >= G[k][0]).t; let k = 0; while (k + 1 < 4 && T0(k + 1) - 0.02 <= t) k++;
   fill(K.paper); const S = L.syl.filter((s) => s.w === k), n = S.length, bw = Math.min(W - 80, n * 760), cells = layout({ syl: S, words: L.words }, t, CX - bw / 2, 60, bw, H - 120, { split: [G[k]], swell: 0.25, gap: 20 });
   for (const c of cells) syl(c, t, { in: 'slam', col: MC[[0, 1, 4, 0][k]], depth: 0, noflash: 1 });
-  confetti(q.w, null, 200); const hold = inExpo(pr(B, b1 - 0.8, b1));
+  confetti(q.c, null, 200); const hold = inExpo(pr(B, b1 - 0.8, b1));
   setCam({ ty: 1.45, yaw: lerp(-1.0, 0.9, smooth(p)), pitch: -0.1, dist: 7, scale: 420 * (1 + 0.12 * p + hold * 1.6), ox: CX + 300, oy: CY }); dancer(0, [0, 0.12 * Math.sin(p * Math.PI), 0], 0, PO.fly, { sway: q.w });
 }
 
@@ -226,7 +226,7 @@ const letter = (c, x, y, w, h, col) => (c === '^' ? arrow(x, y, w, h, col) : c =
 // eight characters on two rows, one member colour each
 function title(x, y, w, h, B, o = {}) {
   const r1 = 5, r2 = 3, gp = 14, rh = (h - gp) / 2;
-  NAME.forEach((c, i) => { const top = i < 5, n = top ? r1 : r2, k = top ? i : i - 5, cw = (w - gp * (n - 1)) / n, b = o.still ? 0 : drum(KICK, B - i * 0.06, 3) * 0.12, X = x + k * (cw + gp), Y = y + (top ? 0 : rh + gp); letter(c, X, Y + rh * b, cw, rh * (1 - b), o.col || MC[(i + (o.k || 0)) % 8]); });
+  NAME.forEach((c, i) => { const z = o.z ? o.z(i) : 1; if (!z) return; const top = i < 5, n = top ? r1 : r2, k = top ? i : i - 5, cw = (w - gp * (n - 1)) / n, b = o.still ? 0 : drum(KICK, B - i * 0.06, 3) * 0.12, X = x + k * (cw + gp), Y = y + (top ? 0 : rh + gp); letter(c, X - (cw * (z - 1)) / 2, Y + rh * b - (rh * (z - 1)) / 2, cw * z, rh * (1 - b) * z, o.col || MC[(i + (o.k || 0)) % 8]); });
 }
 const CARD = ['chin', 'cross', 'sky', 'hip', 'heart', 'point', 'kick', 'vee'];
 function intro(q) {
@@ -236,19 +236,19 @@ function intro(q) {
   } else if (B < 12) { // one member per beat
     const i = Math.floor(B) - 4, d = fract(B), e = outExpo(d * 2.2), c = MC[i]; fill(c); const lf = i % 2;
     glyph(String(i + 1), lf ? W - 1010 + 140 * (1 - e) : 70 - 140 * (1 - e), 60, 940, H - 120, { f: 'U', col: mix(c, K.ink, 0.16) });
-    dancer2D(i, (lf ? 660 : 1260) + (lf ? -1 : 1) * 420 * (1 - e), 1420 - 40 * d, 1480, (lf ? 0.3 : -0.3) * (1 - d * 0.6), PO[(lf ? '-' : '') + CARD[i]], { sway: B, top: on(c) === K.ink ? K.ink : K.paper });
+    dancer2D(i, (lf ? 660 : 1260) + (lf ? -1 : 1) * 420 * (1 - e), 1515 - 40 * d, 1480, (lf ? 0.3 : -0.3) * (1 - d * 0.6), PO[(lf ? '-' : '') + CARD[i]], { sway: B, top: on(c) === K.ink ? K.ink : K.paper });
   } else if (B < 14) { // line-up against the light
     const p = (B - 12) / 2; fill('#12071F'); for (let i = 0; i < 8; i++) glow(CX + (i - 3.5) * 235, 470, 330 + 240 * p, MC[i], 0.5 + 0.4 * p);
     setCam({ ty: 0.95, pitch: 0.06, dist: 9, scale: lerp(330, 262, outCubic(p)), oy: 660 }); crew(B, { form: 'line', pose: 'stand', flat: '#05030A' });
   } else { // OCTET UP, one letter per 16th
-    const i = Math.min(7, Math.floor((B - 14) * 4)), d = fract((B - 14) * 4), c = MC[i]; fill(K.ink); letter(NAME[i], 200 - 30 * d, 60 - 20 * d, W - 400 + 60 * d, H - 120 + 40 * d, c);
+    const s = (B - 14) * 4; fill(K.ink); title(50, 50, W - 100, H - 100, B, { still: 1, z: (i) => (s < i ? 0 : 1 + 1.5 * (1 - outExpo((s - i) / 1.3))) });
   }
 }
 function logoHit(q) { fill(K.ink); const e = spring(q.t - timeOf(q.b0), 12, 16), s = 1.35 - 0.35 * e; g.save(); g.translate(CX, CY); g.scale(s, s); title(-W / 2 + 50, -H / 2 + 50, W - 100, H - 100, q.B); g.restore(); }
 
 // eight panels, eight members, moves in canon
 function panels(q, seq, canon) {
-  const { B, w } = q; for (let i = 0; i < 8; i++) { const x = (i % 4) * 480, y = i < 4 ? 0 : 540, lit = Math.floor(B * 4) % 8 === (i * 3) % 8, c = MC[i]; g.save(); g.beginPath(); g.rect(x, y, 480.5, 540.5); g.clip(); fill(lit ? K.paper : c, x, y, 481, 541); dancer2D(i, x + 240, y + 600, 560, 0, poseAt(seq, B, canon * i), { sway: B, top: lit ? c : on(c) === K.ink ? K.ink : K.paper }); g.restore(); }
+  const { B, w } = q; for (let i = 0; i < 8; i++) { const x = (i % 4) * 480, y = i < 4 ? 0 : 540, lit = Math.floor(B * 2 + 1e-6) % 8 === i,  c = MC[i]; g.save(); g.beginPath(); g.rect(x, y, 480.5, 540.5); g.clip(); fill(lit ? K.paper : c, x, y, 481, 541); dancer2D(i, x + 240, y + 600, 560, 0, poseAt(seq, B, canon * i), { sway: B, top: lit ? c : on(c) === K.ink ? K.ink : K.paper }); g.restore(); }
 }
 // shots of one bar each: every pose lands on the 3-3-3-3-4 kick
 function dance(q) {
@@ -264,5 +264,5 @@ function dance(q) {
     const p = proj([0, 0, 0]); g.fillStyle = K.ink; g.beginPath(); g.ellipse(p[0], p[1], 3.3 * p[2], 3.3 * p[2] * 0.41, 0, 0, TAU); g.fill(); g.lineWidth = 16; g.strokeStyle = K.pink; g.stroke(); crew(B, { form: 'ring', seq: 'drop2', face: 'out', canon: 0 });
   } else if (A === 'title') { fill(K.ink); title(50, 40, W - 100, 640, B, { k: Math.floor(B) }); setCam({ ty: 0.95, yaw: Math.sin(B * 0.4) * 0.12, pitch: 0.1, dist: 9, scale: 262 * (1 + 0.04 * k), oy: 790 }); floor('#17142A', 'rgba(255,255,255,.18)'); crew(B, { form: 'line', seq: 'drop', canon: 0 }); }
   else if (A === 'star') { rays(K.yellow, K.red, CX, 560, 16, B * 0.12); setCam({ ty: 0.95, pitch: 0.12, dist: 8, scale: 290 * (1 + 0.05 * k), oy: 720 }); floor(K.ink, 'rgba(255,255,255,.2)'); crew(B, { form: 'duo', seq: 'drop2' }); }
-  if (fin) confetti(q.w, l < 9 ? l : null, 240);
+  if (fin) confetti(q.c, l < 9 ? l : null, 240);
 }

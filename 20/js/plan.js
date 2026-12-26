@@ -67,7 +67,7 @@ const PLAN = [
 
 /* ---------------- one-off scenes that need the plan's neighbours ---------------- */
 function intro2(q) { // drum-roll riser: eight silhouettes, cutting faster and faster
-  const { B, l } = q, p = l / (q.b1 - q.b0), n = Math.floor(l * (p > 0.5 ? 8 : 4)), c = MC[mod(n * 3, 8)]; fill(K.ink);
+  const { B, l } = q, p = l / (q.b1 - q.b0), n = Math.floor(l * (p > 0.5 ? 4 : 2)), c = MC[mod(Math.floor(B) * 3, 8)]; fill(K.ink);
   setCam({ ty: 1.0, yaw: (n % 3 - 1) * 0.3, pitch: 0.02, dist: 7, scale: 300 + 260 * p, oy: 600 }); crew(B, { form: 'tight', pose: ['cross', 'sky', 'low', '-sky', 'tee', 'heart'][n % 6], flat: c });
 }
 function flash(q) { // 해피 뉴 이어: stop-time, a cut on every syllable, then the crew looks up
@@ -75,7 +75,7 @@ function flash(q) { // 해피 뉴 이어: stop-time, a cut on every syllable, th
   solo(q, S.filter((s) => s.w < 3), 0, [K.pink, K.lime, K.sky, K.yellow, K.orange]);
 }
 function seaWalk(q) { const { B, l } = q; sea(B, smooth(l / 1.5)); const p = l / 6; glow(CX, 620, 620, K.violet, 0.5 * smooth(l / 2)); setCam({ ty: 0.95, pitch: 0.05, dist: 9, scale: 420 + 60 * p, oy: 610 }); g.save(); g.globalAlpha = smooth(l); crew(B, { form: 'tight', only: [0], pose: 'look', center: 1, refl: 0, yaw: Math.PI, flat: '#05030F' }); g.restore(); }
-function burst(q) { rays(K.pink, K.yellow, CX, 600, 18, q.B * 0.2); setCam({ ty: 0.95, pitch: 0.12, dist: 8, scale: 285 * (1 + 0.12 * Math.exp(-q.l * 3)), oy: 730 }); floor(K.ink, 'rgba(255,255,255,.2)'); crew(q.B, { form: 'vee', pose: q.l < 0.9 ? 'star' : 'vee' }); confetti(q.w, q.l, 300); }
+function burst(q) { rays(K.pink, K.yellow, CX, 600, 18, q.B * 0.2); setCam({ ty: 0.95, pitch: 0.12, dist: 8, scale: 285 * (1 + 0.12 * Math.exp(-q.l * 3)), oy: 730 }); floor(K.ink, 'rgba(255,255,255,.2)'); crew(q.B, { form: 'vee', pose: q.l < 0.9 ? 'star' : 'vee' }); confetti(q.c, q.l, 300); }
 function dawn(q) { // 새로운 하루가 / 시작돼: the drums leave, a sun comes up, then three words in silence
   const { t, B, L } = q, S = L.syl.filter((s) => s.w === 2); if (t >= S[0].t - 0.35) { const k = solo(q, S, 1); if (k < 0) fill(K.ink); return; }
   const p = pr(B, 264, 270.3), gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, mix('#1A0B45', '#23CDFF', p)); gr.addColorStop(0.75, mix('#7A2B8F', '#FFD9A0', p)); gr.addColorStop(1, mix('#FF5A6E', '#FFF2C4', p)); g.fillStyle = gr; g.fillRect(0, 0, W, H);
@@ -93,20 +93,21 @@ function ending(q) { // the ending pose, held
 const SHOTS = PLAN.map(([b0, fn, o, li], i) => ({ b0, b1: i + 1 < PLAN.length ? PLAN[i + 1][0] : BEATS.length - 1, fn, o, L: li == null ? null : LINES[li] }));
 for (const s of SHOTS) if (s.L && (s.o.words || s.o.from1)) { const a = s.o.from1 || 0, b = s.o.words || 99, L = s.L; s.L = { ...L, syl: L.syl.filter((x) => x.w >= a && x.w < b).map((x) => ({ ...x, w: x.w - a })), words: L.words.slice(a, b) }; }
 { const seen = new Set(PLAN.map((p) => p[3]).filter((x) => x != null)); LINES.forEach((L) => { if (!seen.has(L.i)) throw new Error('line without a shot: ' + L.words.join(' ')); }); }
-const SECTS = [['Intro', 0], ['Verse 1', 16], ['Chorus 1', 64], ['Dance break', 96], ['Verse 2', 112], ['Chorus 2', 144], ['Bridge', 176], ['Break', 208], ['Final', 216], ['Dance break', 272]].map(([name, b]) => ({ name, t: b ? timeOf(b) : 0 }));
-const HITS = [[16, 1], [68, 1], [96, 1.4], [116, 0.6], [148, 1.1], [184, 0.8], [214, 1.6], [220, 1], [248, 1.4], [272, 1.6]]; // the drums come back
+const SECTS = [['Intro', 0], ['Verse 1', 16], ['Chorus 1', 64], ['Dance break', 96], ['Verse 2', 112], ['Chorus 2', 144], ['Bridge', 176], ['Break · Final', 208], ['Dance break', 272]].map(([name, b]) => ({ name, t: b ? timeOf(b) : 0 }));
+const HITS = [[16, 1], [20, 0.35, 0], [24, 0.35, 0], [28, 0.35, 0], [36, 0.35, 0], [68, 1], [96, 1.4], [116, 0.6], [148, 1.1], [184, 0.8], [214, 1.6], [220, 1], [248, 1.4], [272, 1.6]]; // the drums come back
 
 function glitch(B, a, b) { // torn picture on the stutter fills
-  if (B < a || B >= b) return; const n = Math.floor(B * 8), y0 = []; for (let i = 0; i < 9; i++) y0.push(i * 120); g.setTransform(1, 0, 0, 1, 0, 0);
-  for (const y of y0) { const r = rnd(y, n); if (r < 0.62) g.drawImage(g.canvas, 0, y, W, 120, (r - 0.31) * 620, y, W, 120); }
+  if (B < a || B >= b) return; const n = Math.floor(B * 4), y0 = []; for (let i = 0; i < 9; i++) y0.push(i * 120); g.setTransform(1, 0, 0, 1, 0, 0);
+  for (const y of y0) { const r = rnd(y, n); if (r < 0.5) g.drawImage(g.canvas, 0, y, W, 120, (r - 0.25) * 760, y, W, 120); }
 }
 function drawFrame(t) {
   const B = beatOf(t); let i = 0; while (i + 1 < SHOTS.length && SHOTS[i + 1].b0 <= B + 1e-6) i++;
-  const s = SHOTS[i], q = { t, B, w: worldB(B), b0: s.b0, b1: s.b1, l: B - s.b0, L: s.L, o: s.o, brk: BREAKS.find((b) => b[1] > B) };
+  const s = SHOTS[i], q = { t, B, w: danceB(B), c: worldB(B), b0: s.b0, b1: s.b1, l: B - s.b0, L: s.L, o: s.o, brk: BREAKS.find((b) => b[1] > B) };
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
-  let pz = 0, fl = 0; for (const [b, a] of HITS) if (B >= b && B < b + 2) { pz += a * 0.13 * Math.exp(-(B - b) * 5); fl = Math.max(fl, a * 0.62 * Math.exp(-(B - b) * 9)); }
+  let pz = 0, fl = 0; for (const [b, a, f = 1] of HITS) if (B >= b && B < b + 2) { pz += a * 0.13 * Math.exp(-(B - b) * 5); fl = Math.max(fl, f * a * 0.62 * Math.exp(-(B - b) * 9)); }
   const z = 1 + pz, dx = pz * 90 * Math.sin(t * 90), dy = pz * 70 * Math.cos(t * 77); VIEW = [z, 0, 0, z, CX - CX * z + dx, CY - CY * z + dy];
   g.save(); g.transform(...VIEW); s.fn(q); g.restore();
+  const br = breakAt(B); if (br && br[2] === 'mini') { g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'saturation'; g.fillStyle = '#808080'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; } // drums out: the colour goes too
   glitch(B, 111.35, 112); glitch(B, 174.6, 176); glitch(B, 128.0, 128.4);
   g.setTransform(1, 0, 0, 1, 0, 0);
   if (fl > 0.01) { g.fillStyle = `rgba(255,255,255,${clamp(fl)})`; g.fillRect(0, 0, W, H); }

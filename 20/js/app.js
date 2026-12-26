@@ -202,7 +202,7 @@ window.__audioStats = () => {
 window.__wavChunk = null;
 
 /* ---------------- boot ---------------- */
-const POSTER_T = 132.05; // the still preview: the drop after the long break
+const POSTER_T = 167.45; // the still preview: the title and all eight, on the last drop
 async function boot() {
   const qs = new URLSearchParams(location.search);
   const st = $('status');

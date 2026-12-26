@@ -37,20 +37,23 @@ function drum(track, B, k = 3.2, min = 4) {
 
 /* The drum-outs of the song, in beats: [start, end, kind]. The drums stop at start and slam back at end. */
 const BREAKS = [
+  [18.4, 20, 'mini'], [22.5, 24, 'mini'], [26.3, 28, 'mini'], [34.4, 36, 'mini'], // the stop-time bars of verse 1
   [66.35, 68, 'look'],     // 고개 들어 봐
   [94.1, 96, 'door'],      // 함께 열어 봐 -> dance break
-  [113.2, 116, 'mini'],
+  [114.3, 116, 'mini'], [122.3, 123.25, 'mini'],
   [144.7, 148, 'flash'],   // 해피 뉴 이어, 고개 들어 봐
   [208.1, 214, 'air'],     // 마침내 너를 데려갈 거야
-  [217.2, 220, 'look'],
+  [217.9, 220, 'look'],
   [245.95, 248, 'door'],   // 꼭 얻게 될 거야
   [264.3, 272, 'dawn'],    // 새로운 하루가 시작돼
 ];
 const breakAt = (B) => BREAKS.find((b) => B >= b[0] && B < b[1]) || null;
-// world clock: confetti and bodies live on it, and it all but stops inside a break
+// body clock: all but stops inside a break, then snaps back onto the beat with the drums
+function danceB(B) { const b = breakAt(B); return b && b[2] !== 'dawn' ? b[0] + (B - b[0]) * 0.035 : B; }
+// confetti clock: stops the same way but never jumps
 function worldB(B) {
   let w = B;
-  for (const [a, b, kind] of BREAKS) if (kind !== 'dawn' && kind !== 'mini' && B > a) w -= (Math.min(B, b) - a) * 0.965;
+  for (const [a, b, kind] of BREAKS) if (kind !== 'dawn' && B > a) w -= (Math.min(B, b) - a) * 0.965;
   return w;
 }
 
