@@ -83,7 +83,8 @@ function glyph(ch, x, y, w, h, o = {}) {
     else { g.fillStyle = col; g.fillText(ch, -m.l * px, m.a * px); }
     g.restore();
   };
-  if (o.ex) { const n = Math.max(2, Math.ceil(Math.hypot(o.ex[0], o.ex[1]) / 5)); for (let i = n; i > 0; i--) put((o.ex[0] * i) / n, (o.ex[1] * i) / n, o.exc || '#000'); }
+  if (o.ex) { const n = Math.max(2, Math.ceil(Math.hypot(o.ex[0], o.ex[1]) / 1.8)); // fine steps keep the slanted side smooth
+    for (let i = n; i > 0; i--) put((o.ex[0] * i) / n, (o.ex[1] * i) / n, o.exc || '#000'); }
   put(0, 0, o.col || '#fff');
   g.restore();
 }
