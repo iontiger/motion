@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Octet Up · K-pop 키네틱</title>
+<meta name="description" content="여덟 멤버의 그래픽 댄서와 멤버 컬러 가사가 98 BPM 드럼에 맞춰 움직이고, 드럼이 멈추는 break마다 화면의 시간도 멈추는 K-pop 키네틱 타이포 (2분 58초).">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Octet Up · K-pop 키네틱">
+<meta property="og:description" content="드럼이 멈추면 시간이 멈춘다. 여덟 댄서와 화면을 채운 가사, 댄스 브레이크 두 번.">
+<meta property="og:image" content="https://iontiger.github.io/motion/20/poster.jpg">
+<meta property="og:url" content="https://iontiger.github.io/motion/20/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0B0A12">
+<style>
+  @font-face { font-family: "PretendardV"; src: url(fonts/pretendard-sub.woff2) format("woff2"); font-weight: 45 920; font-display: swap; }
+  @font-face { font-family: "UnboundedV"; src: url(fonts/unbounded-sub.woff2) format("woff2"); font-weight: 200 900; font-display: swap; }
+  :root {
+    --bg: #0B0A12;
+    --panel: #1C1930;
+    --line: #37325A;
+    --ink: #F6F3EE;
+    --dim: rgba(246, 243, 238, 0.62);
+    --accent: #FF2D87;
+    --rose: #FFD60A;
+    --font: "PretendardV", "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 14px; padding: 16px; min-height: 100vh;
+  }
+  header {
+    width: min(100%, calc((100vh - 170px) * 16 / 9), 1600px);
+    display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap;
+  }
+  header h1 { margin: 0; font: 900 28px/1 "UnboundedV", sans-serif; }
+  header h1 i { white-space: nowrap; color: var(--accent); font: 800 18px var(--font); font-style: normal; margin-left: 8px; }
+  header span { font-size: 12px; font-weight: 600; color: var(--dim); }
+  #stage {
+    position: relative;
+    width: min(100%, calc((100vh - 170px) * 16 / 9), 1600px);
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: #0B0A12;
+    box-shadow: 0 24px 60px rgba(255,45,135,.2);
+  }
+  #stage:fullscreen { width: 100vw; height: 100vh; border-radius: 0; aspect-ratio: auto; box-shadow: none; background: #000; }
+  #out { display: block; width: 100%; height: 100%; object-fit: contain; cursor: pointer; }
+  #overlay {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+    background: rgba(255,255,255,.14);
+    transition: opacity .35s ease;
+  }
+  #overlay.hidden { opacity: 0; pointer-events: none; }
+  #bigPlay {
+    width: clamp(64px, 9vw, 104px); aspect-ratio: 1; border-radius: 50%;
+    border: 0; background: #F6F3EE; cursor: pointer; box-shadow: 0 0 0 8px rgba(255,255,255,.3);
+    display: grid; place-items: center;
+    animation: pulse 1.8s infinite;
+    opacity: .4; pointer-events: none; transition: opacity .3s, transform .2s;
+  }
+  body.ready #bigPlay { opacity: 1; pointer-events: auto; }
+  #bigPlay:hover { transform: scale(1.06); }
+  #bigPlay svg { width: 38%; height: 38%; margin-left: 8%; fill: #FF2D87; }
+  @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+  .ov-sub { font-size: clamp(10px, 1.1vw, 13px); font-weight: 600; color: #F6F3EE; background: #0B0A12; padding: 5px 14px; text-align: center; }
+  #status { font-size: 12px; font-weight: 800; color: #F6F3EE; min-height: 1em; }
+  .controls {
+    width: min(100%, calc((100vh - 170px) * 16 / 9), 1600px);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .controls button {
+    flex: none; height: 40px; min-width: 40px; padding: 0 13px;
+    border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+    font: 700 13px var(--font); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .controls button:hover { border-color: var(--accent); }
+  .controls button svg { width: 16px; height: 16px; fill: currentColor; }
+  #btnPlay[data-state="play"] .i-pause, #btnPlay[data-state="pause"] .i-play { display: none; }
+  #btnExport { background: var(--accent); color: #1C1930; border-color: var(--accent); }
+  #time { font-size: 12px; font-weight: 700; color: var(--dim); white-space: nowrap; min-width: 92px; text-align: center; font-variant-numeric: tabular-nums; }
+  .track { position: relative; flex: 1; min-width: 80px; height: 40px; display: flex; align-items: center; }
+  #scrub { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 3px; margin: 0;
+    background: linear-gradient(90deg, var(--accent) var(--p, 0%), rgba(255,255,255,.18) var(--p, 0%)); cursor: pointer; }
+  #scrub::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: #1C1930; border: 3px solid var(--accent); }
+  #scrub::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: #F6F3EE; border: 3px solid var(--accent); }
+  #marks { position: absolute; left: 0; right: 0; top: 0; height: 12px; pointer-events: none; }
+  .mark { position: absolute; top: -6px; transform: translateX(-50%); pointer-events: auto; white-space: nowrap;
+    font: 700 10px var(--font) !important; color: var(--dim) !important; background: none !important; border: 0 !important; box-shadow: none !important;
+    height: 14px !important; min-width: 0 !important; padding: 0 2px !important; }
+  .mark:first-child { transform: none; }
+  .mark:hover { color: var(--accent) !important; transform: translateX(-50%); }
+  .mark:first-child:hover { transform: none; }
+  #exportModal { position: fixed; inset: 0; background: rgba(0,0,0,.7); display: grid; place-items: center; z-index: 10; }
+  #exportModal.hidden { display: none; }
+  .ex-card { width: min(420px, calc(100vw - 32px)); background: #1C1930; color: #F6F3EE; border-radius: 6px; padding: 22px; }
+  .ex-card h2 { margin: 0 0 6px; font: 700 20px var(--font); }
+  .ex-card p { margin: 0 0 16px; font-size: 13px; color: rgba(255,255,255,.72); }
+  .ex-track { height: 8px; border-radius: 4px; background: rgba(255,255,255,.14); overflow: hidden; }
+  #exportBar { height: 100%; width: 0; background: linear-gradient(90deg, var(--rose), var(--accent)); }
+  #exportLabel { margin-top: 10px; font-size: 12px; font-weight: 700; color: rgba(255,255,255,.72); }
+  footer { width: min(100%, calc((100vh - 170px) * 16 / 9), 1600px); font-size: 11px; color: var(--dim); line-height: 1.6; }
+  footer a { color: var(--ink); }
+  @media (max-width: 640px) {
+    #marks, .ov-sub { display: none; }
+    #overlay { gap: 10px; }
+      .controls { flex-wrap: wrap; }
+    .track { order: -1; flex-basis: 100%; }
+    .controls .lbl { display: none; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1>OCTET UP <i>해피 뉴 이어</i></h1>
+    <span>K-pop 키네틱 타이포 · 2분 58초</span>
+  </header>
+
+  <div id="stage">
+    <canvas id="out" width="1920" height="1080" aria-label="Octet Up K-pop 키네틱 타이포: 여덟 댄서와 화면을 채운 가사가 드럼에 맞춰 움직이고 break마다 멈춥니다"></canvas>
+    <div id="overlay">
+      <button id="bigPlay" aria-label="재생">
+        <svg viewBox="0 0 24 24"><path d="M5 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 5 3.5z"/></svg>
+      </button>
+      <div class="ov-sub">사운드를 켜고 보세요 · SPACE 재생/정지 · ←/→ 8박 이동 · F 전체화면</div>
+      <div id="status">불러오는 중…</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button id="btnPlay" data-state="play" aria-label="재생">
+      <svg class="i-play" viewBox="0 0 24 24"><path d="M6 4v16l14-8z"/></svg>
+      <svg class="i-pause" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+    </button>
+    <button id="btnRestart" aria-label="처음부터">
+      <svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>
+    </button>
+    <div id="time">0:00 / 2:58</div>
+    <div class="track">
+      <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="재생 위치">
+      <div id="marks"></div>
+    </div>
+    <button id="btnFull" aria-label="전체화면">
+      <svg viewBox="0 0 24 24"><path d="M4 9V4h5v2H6v3zm10-5h6v5h-2V6h-4zM4 15h2v3h3v2H4zm14 3v-3h2v5h-6v-2z"/></svg>
+    </button>
+    <button id="btnExport"><svg viewBox="0 0 24 24"><path d="M12 3v11l4-4 1.4 1.4L12 17.8 6.6 11.4 8 10l4 4V3zM4 19h16v2H4z"/></svg><span class="lbl">MP4 저장</span></button>
+  </div>
+
+  <footer>
+    노래: 아울러 · made with Suno. 가사는 글자마다 부르는 순간에, 안무는 곡에서 뽑은 킥에 맞췄습니다. 드럼이 빠지는 break에서는 댄서와 색종이의 시간도 함께 멈춥니다. 여덟 댄서는 이 영상을 위해 만든 가상의 캐릭터입니다. 폰트: Gasoek One, Unbounded, Pretendard (모두 SIL OFL).
+  </footer>
+
+  <div id="exportModal" class="hidden">
+    <div class="ex-card">
+      <h2>MP4로 저장 중</h2>
+      <p>1920×1080 · 60fps · H.264 + AAC. 영상을 프레임 단위로 다시 렌더링하고 노래를 함께 담습니다. 2분 58초 분량이라 몇 분 걸릴 수 있어요.</p>
+      <div class="ex-track"><div id="exportBar"></div></div>
+      <div id="exportLabel">준비 중…</div>
+    </div>
+  </div>
+
+  <script src="vendor/mp4-muxer.js"></script>
+  <script src="js/lyrics.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/dancers.js"></script>
+  <script src="js/scenes.js"></script>
+  <script src="js/plan.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
