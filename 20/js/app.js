@@ -202,7 +202,7 @@ window.__audioStats = () => {
 window.__wavChunk = null;
 
 /* ---------------- boot ---------------- */
-const POSTER_T = 167.45; // the still preview: the title and all eight, on the last drop
+const POSTER_T = 132.18; // the still preview: the title thrown at the viewer when the drums come back
 async function boot() {
   const qs = new URLSearchParams(location.search);
   const st = $('status');

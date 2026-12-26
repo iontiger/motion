@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Octet Up · K-pop 키네틱</title>
-<meta name="description" content="여덟 멤버의 그래픽 댄서와 멤버 컬러 가사가 98 BPM 드럼에 맞춰 움직이고, 드럼이 멈추는 break마다 화면의 시간도 멈추는 K-pop 키네틱 타이포 (2분 58초).">
+<meta name="description" content="가사 글자가 입체 블록이 되어 98 BPM 드럼에 맞춰 직접 춤추고, 드럼이 멈추는 break마다 화면의 시간도 멈추는 K-pop 키네틱 타이포 (2분 58초).">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Octet Up · K-pop 키네틱">
-<meta property="og:description" content="드럼이 멈추면 시간이 멈춘다. 여덟 댄서와 화면을 채운 가사, 댄스 브레이크 두 번.">
+<meta property="og:description" content="드럼이 멈추면 시간이 멈춘다. 춤추는 글자로 화면을 채운 K-pop 키네틱, 댄스 브레이크 두 번.">
 <meta property="og:image" content="https://iontiger.github.io/motion/20/poster.jpg">
 <meta property="og:url" content="https://iontiger.github.io/motion/20/">
 <meta name="twitter:card" content="summary_large_image">
@@ -123,7 +123,7 @@
   </header>
 
   <div id="stage">
-    <canvas id="out" width="1920" height="1080" aria-label="Octet Up K-pop 키네틱 타이포: 여덟 댄서와 화면을 채운 가사가 드럼에 맞춰 움직이고 break마다 멈춥니다"></canvas>
+    <canvas id="out" width="1920" height="1080" aria-label="Octet Up K-pop 키네틱 타이포: 화면을 채운 입체 글자가 드럼에 맞춰 춤추고 break마다 멈춥니다"></canvas>
     <div id="overlay">
       <button id="bigPlay" aria-label="재생">
         <svg viewBox="0 0 24 24"><path d="M5 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 5 3.5z"/></svg>
@@ -153,7 +153,7 @@
   </div>
 
   <footer>
-    노래: 아울러 · made with Suno. 가사는 글자마다 부르는 순간에, 안무는 곡에서 뽑은 킥에 맞췄습니다. 드럼이 빠지는 break에서는 댄서와 색종이의 시간도 함께 멈춥니다. 여덟 댄서는 이 영상을 위해 만든 가상의 캐릭터입니다. 폰트: Gasoek One, Unbounded, Pretendard (모두 SIL OFL).
+    노래: 아울러 · made with Suno. 가사는 글자마다 부르는 순간에, 글자의 안무는 곡에서 뽑은 킥에 맞췄습니다. 드럼이 빠지는 break에서는 글자와 색종이의 시간도 함께 멈춥니다. 폰트: Gasoek One, Unbounded, Pretendard (모두 SIL OFL).
   </footer>
 
   <div id="exportModal" class="hidden">
@@ -168,7 +168,8 @@
   <script src="vendor/mp4-muxer.js"></script>
   <script src="js/lyrics.js"></script>
   <script src="js/core.js"></script>
-  <script src="js/dancers.js"></script>
+  <script src="js/glyphs.js"></script>
+  <script src="js/type3d.js"></script>
   <script src="js/scenes.js"></script>
   <script src="js/plan.js"></script>
   <script src="js/app.js"></script>

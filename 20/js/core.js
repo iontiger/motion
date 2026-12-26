@@ -111,10 +111,10 @@ function rowsOf(L, n) {
   rec(0, n, [], 0);
   return best;
 }
-// cells for every syllable so that each row fills the box; the sung syllable swells
+// cells for every syllable so that each row fills the box; the sung syllable swells, o.push(s) adds weight on top
 function layout(L, t, x, y, w, h, o = {}) {
   const n = o.rows || (L.syl.length <= 4 ? 1 : L.syl.length <= (w > h * 2.6 ? 13 : 9) ? 2 : 3), R = o.split || rowsOf(L, n), gap = o.gap == null ? 12 : o.gap, sw = o.swell == null ? 0.6 : o.swell;
-  const wt = (s) => { const d = t - s.t; return 1 + sw * (d < 0 ? 0 : Math.exp(-d * 4.5) * Math.min(1, d * 22)); };
+  const wt = (s) => { const d = t - s.t; return 1 + sw * (d < 0 ? 0 : Math.exp(-d * 4.5) * Math.min(1, d * 22)) + (o.push ? o.push(s) : 0); };
   const rh = R.map(([a, b]) => { let m = 1; for (const s of L.syl) if (s.w >= a && s.w < b) m = Math.max(m, 1 + (wt(s) - 1) * 0.45); return m; });
   const th = rh.reduce((a, b) => a + b, 0), out = [];
   let yy = y;
