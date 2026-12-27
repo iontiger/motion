@@ -71,9 +71,9 @@ function bowl(q) { // 식탁 위 따뜻한 떡국 한 그릇: a warm ring on a d
   const tubes = B < 24 ? [tube([-9, 0.05, 5], [9, 0.05, 5], C.amber, 0.13 * smooth(q.l / 0.6), 0.012, 1)] : Array.from({ length: N }, (_, i) => tube(p(i), p(i + 1), C.amber, clamp(lit - i) * (0.07 + 0.067 * q.k + (B > 28 ? 0.133 * (mod(i - a.v * 7.2, 36) < 12 ? 1 : 0) * Math.exp(-a.d * 1.2) : 0)), 0.02, 0.22));
   sing(t, [row(L, 0, 2, 1040, 474, 88), row(L, 2, 6, 1040, 586, 88)], LOOK.focus()); return { cam, tubes, a: { gloss: 1.3, rough: 0.35, haze: 1.6, bg0: [0.007, 0.0035, 0.002], bg1: [0.004, 0.002, 0.001] } };
 }
-function heavy(q) { // 지난날의 무거운 마음도: lights come down, one on top of the other, and stay
+function heavy(q) { // 지난날의 무거운 마음도: lights come down beside the words, one on top of the other, and stay
   const { t, B, L } = q, when = [32, 32.75, 33.5, 34.25, 36, 36.75, 37.5, 38.2], cam = { pos: [0, 1.7, lerp(-7.2, -6.8, q.l / 6.6)], pitch: 0.05 };
-  const tubes = T8((i) => { const p = pr(B, when[i] - 0.55, when[i]), y = lerp(6.6, 0.18 + i * 0.17, p * p), d = B - when[i]; return tube([-4.4, y, 4], [4.4, y, 4], C.indigo, p <= 0 ? 0 : 0.3 + (d > 0 ? 0.6 * Math.exp(-d * 2.4) : 0) + 0.12 * q.k, 0.024, i === 3 ? 0.35 : 0.1); });
+  const tubes = T8((i) => { const p = pr(B, when[i] - 0.55, when[i]), y = lerp(6.6, 0.18 + i * 0.17, p * p), d = B - when[i]; return tube([-2.9, y, 4], [5.9, y, 4], C.indigo, p <= 0 ? 0 : 0.3 + (d > 0 ? 0.6 * Math.exp(-d * 2.4) : 0) + 0.12 * q.k, 0.024, i === 3 ? 0.35 : 0.1); });
   const f = LOOK.focus(); sing(t, [row(L, 0, 2, 72, 452, 88), row(L, 2, 3, 72, 564, 88)], (d, c) => { const v = f(d, c); if (v && c.f === 'N') v.w = lerp(200, 600, smooth(d / 1.3)); return v; });
   return { cam, tubes, a: { gloss: 1.2, rough: 0.4, bg0: [0.003, 0.004, 0.013], bg1: [0.002, 0.002, 0.006] } };
 }
@@ -108,7 +108,7 @@ function lookUp(q) { // 고개 들어 봐: everything goes out; one line climbs,
   return { cam: SC, tubes: [tube(sc(960, 1300), sc(960, k + lift), C.candle, 0.42, 0.011, 1)], a: { ...BLACK, soft: 0.03, haze: 0.6 }, c: { halo: 0.4 }, hud: { still: 1 } };
 }
 function near(q) { // 네가 바라던 날이 가까워져: the lights come closer, the letters close up
-  const { t, B, L, o } = q, a = accents(B, q.b0), last = L.words.length - 1, w = beatsOf(L, last), go = 1 + 1.45 * (1 - inOut(pr(B, w - 0.05, w + 1.35))), tubes = T8((i) => { const j = i >> 1, s = i % 2 ? 1 : -1, z = -1.5 + mod(j * 4 - a.v * 2, 16), f = clamp((14.5 - z) / 5) * clamp((z + 1.5) / 1.4); return tube([s * 6.2, 0, z], [s * 6.2, 5.6, z], o.c || C.white, (0.34 + 0.5 * q.k) * f, 0.034); });
+  const { t, B, L, o } = q, a = accents(B, q.b0), last = L.words.length - 1, w = beatsOf(L, last), go = 1 + (o.wide || 1.45) * (1 - inOut(pr(B, w - 0.05, w + 1.35))), tubes = T8((i) => { const j = i >> 1, s = i % 2 ? 1 : -1, z = -1.5 + mod(j * 4 - a.v * 2, 16), f = clamp((14.5 - z) / 5) * clamp((z + 1.5) / 1.4); return tube([s * 6.2, 0, z], [s * 6.2, 5.6, z], o.c || C.white, (0.34 + 0.5 * q.k) * f, 0.034); });
   sing(t, [row(L, 0, last, CX, 508, 96, { al: 'c' })], LOOK.carry(360, 720, 0.5)); const R = row(L, last, last + 1, CX, 622, 96, { al: 'c' }); for (const c of R) c.x = CX + (c.x - CX) * go; sing(t, [R], LOOK.carry(500, 720, 0.5));
   return { cam: { pos: [0, 1.5, -7], pitch: 0.06 }, tubes, a: { gloss: 0.9, rough: 0.35, haze: 0.8, ...TWO('#FF2A14', '#C4100A', 1.05, 0.75), ...o.a }, c: { shade: 0.15, vig: 0.4, ...o.k } };
 }
@@ -188,8 +188,8 @@ function rest(q) { // 잠깐 쉬어도 괜찮아, 다시 가면 돼: the lights 
   sing(t, [row(L, 0, 3, CX, 352, 84, { al: 'c' })], LOOK.focus(260, 24, 1), { a: 1 - pr(B, 132.2, 132.7) }); sing(t, [row(L, 3, 6, CX, 352, 84, { al: 'c' })], LOOK.focus(600, 16, 0.5)); return { cam: { pos: [0, 1.6, lerp(-7.6, -6.9, q.l / 8)], pitch: 0.05 }, tubes, a: { gloss: 1.2, haze: 1.3, bg0: [0.01, 0.004, 0.003], bg1: [0.006, 0.002, 0.001] } };
 }
 function corridor(q) { // 네가 고른 꿈이 널 기다리니: frames of light, one behind the other; then a run through them
-  const { t, B, L, o } = q, run = pr(B, 141.4, 143.8), z0 = -4 + (B - 136.4) * 0.9 + 46 * run * run * run, tubes = [], n0 = Math.ceil((z0 + 0.5) / 4), c = C.teal; for (let n = n0; n < n0 + 5; n++) { const z = n * 4, d = z - z0; tubes.push(...box(z, 2.0, 3.8, c, (0.26 + 0.34 * (mod(n, 2) === Math.floor(B) % 2 ? q.k : q.s * 0.6) + 0.3 * run) * clamp((20 - d) / 6) * lerp(clamp((d - 3.6) / 1.4), clamp(d / 1.2), smooth(run * 3)))); }
-  const f = LOOK.focus(), out = 1 - pr(B, 141.3, 141.9), s = 500 * run; g.globalAlpha = out; sing(t, [row(L, 0, 3, 72 - s, 560, 86), row(L, 3, 5, 1848 + s, 560, 86, { al: 'r' })], f); g.globalAlpha = 1;
+  const { t, B, L, o } = q, run = pr(B, 141.4, 143.8), z0 = -4 + (B - 136.4) * 0.9 + 46 * run * run * run, tubes = [], n0 = Math.ceil((z0 + 0.5) / 4), c = C.teal; for (let n = n0; n < n0 + 5; n++) { const z = n * 4, d = z - z0; tubes.push(...box(z, 2.0, 3.8, c, (0.26 + 0.34 * (mod(n, 2) === Math.floor(B) % 2 ? q.k : q.s * 0.6) + 0.3 * run) * clamp((20 - d) / 6) * lerp(clamp((d - 5.05) / 1.2), clamp(d / 1.2), smooth(run * 3)))); }
+  const f = LOOK.focus(), out = 1 - pr(B, 141.25, 141.7), s = 500 * run; g.globalAlpha = out; sing(t, [row(L, 0, 3, 72 - s, 560, 86), row(L, 3, 5, 1848 + s, 560, 86, { al: 'r' })], f); g.globalAlpha = 1;
   return { cam: { pos: [0, 1.75, z0], roll: 0.5 * run * run }, tubes: tubes.slice(0, 16), a: { gloss: 1.1, haze: 1.2, soft: 0.045, bg0: [0.001, 0.007, 0.008], bg1: [0.001, 0.004, 0.005] }, c: { expo: 1 + 6 * Math.pow(run, 5), wash: mul(C.teal, 5 * Math.pow(run, 12)) } };
 }
 

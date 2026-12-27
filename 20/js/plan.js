@@ -55,7 +55,7 @@ const PLAN = [
   // final chorus: the sky gets lighter with every line
   [215.9, hook, { c: C.candle, a: { ...RISE(), gloss: 0.9 }, k: { shade: 0.2, vig: 0.3 } }, 28],
   [217.9, smile, {}, 28],
-  [220, near, { a: { ...TWO('#5F7FE6', '#FF9272', 0.85, 1.05) }, c: C.candle, k: { shade: 0.2, vig: 0.25 } }, 29],
+  [220, near, { wide: 1.1, a: { ...TWO('#5F7FE6', '#FF9272', 0.85, 1.05) }, c: C.candle, k: { shade: 0.2, vig: 0.25 } }, 29],
   [223.9, toEnd, {}, 30],
   [228.1, glass, { cs: [C.sky, C.peach, rgb('#FF8AB8')], g: 2.2, col: INK, w: 540, a: { ...WHITE, soft: 1.0, haze: 0.8, bg0: [1.2, 1.17, 1.2], bg1: [1.2, 1.1, 1.06] }, k: { ...FILMW, disp: 0.001 } }, 31],
   [232.4, echo, { c: C.candle, a: { ...TWO('#2C6BD6', '#5A7FD8', 0.75, 0.9) } }, 32],
