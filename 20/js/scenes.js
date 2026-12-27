@@ -8,6 +8,8 @@ const T8 = (fn) => Array.from({ length: 8 }, (_, i) => fn(i, i - 3.5));
 const tube = (a, b, c = C.white, i = 0.5, r = 0.022, keep = 0) => ({ a, b, c, i, r, keep });
 const at = (b, B, d = 0.7) => outExpo((B - b) / d);          // 0 -> 1 from beat b, fast then still
 const beatsOf = (L, w, k = 0) => L.syl.find((s) => s.w === w && s.k === k).b;
+// The lights go out at beat b, but a word that was sung just before it glows on for a moment, so that it can be read.
+const afterglow = (B, b, draw, len = 0.3) => { const a = 1 - smooth(pr(B, b, b + len)); if (B < b || a <= 0) return; g.save(); g.globalAlpha = a; draw(); g.restore(); };
 const BLACK = { bg0: [0.002, 0.002, 0.003], bg1: [0.001, 0.001, 0.002] };
 const TWO = (top, low, k0 = 1, k1 = 1) => ({ bg0: mul(rgb(top), k0), bg1: mul(rgb(low), k1) });
 const WHITE = { key: 1, core: 0, gloss: 0, bg0: [1.22, 1.22, 1.23], bg1: [1.08, 1.08, 1.1] }, FILMW = { vig: 0.1, halo: 0, expo: 1.5, shade: 0, grain: 0.04 };
@@ -102,6 +104,7 @@ function hook(q) { // 해피 뉴 이어: three words, three pictures
 function lookUp(q) { // 고개 들어 봐: everything goes out; one line climbs, the words climb with it
   const { t, B, L } = q, S = L.syl.filter((s) => s.w >= 3), w = [3, 4, 5].map((i) => beatsOf(L, i)), Y = [806, 556, 306], y0 = 1180, k = w.reduce((a, b, i) => (B >= b - 0.12 ? lerp(a, Y[i] - 96, outExpo((B - b + 0.12) / 0.55)) : a), y0), lift = 26 * smooth(q.l / 1.7);
   [3, 4, 5].forEach((i, n) => sing(t, [row(L, i, i + 1, 1004, Y[n] + lift, 88, { f: 'N' })], LOOK.focus(300, 16, 0.6)));
+  afterglow(B, q.b0, () => sing(t, [row(L, 0, 3, CX, 586, 120, { al: 'c' })], LOOK.carry(340, 760, 0)));
   return { cam: SC, tubes: [tube(sc(960, 1300), sc(960, k + lift), C.candle, 0.42, 0.011, 1)], a: { ...BLACK, soft: 0.03, haze: 0.6 }, c: { halo: 0.4 }, hud: { still: 1 } };
 }
 function near(q) { // 네가 바라던 날이 가까워져: the lights come closer, the letters close up
@@ -131,7 +134,9 @@ function touch(q) { // 네 손에 닿을 거야: a light comes down to every syl
 function door(q) { // 새해의 문을 함께 열어 봐: a closed door, light behind it; it opens on three syllables, in silence
   const { t, B, L, o } = q, still = B >= q.brk[0], n = L.words.length, open = L.syl.filter((s) => s.w >= n - 2), G = [0, 0.13, 0.3, 0.56]; let w = 0;
   if (o.gap) open.forEach((s, i) => { w = lerp(w, G[Math.min(3, i + 1)], outExpo((t - s.t + 0.02) / 0.5)); });
-  const T = L.syl.filter((s) => s.w < n - 2), left = row(L, 0, 1, CX - 210, 560, 88, { al: 'r' }), right = row(L, 1, 2, CX + 210, 560, 88), f = LOOK.focus(); g.save(); g.globalAlpha = 1 - smooth(pr(B, q.brk[0] - 0.45, q.brk[0] - 0.1)); sing(t, [left, right], f, {}); g.restore();
+  const T = L.syl.filter((s) => s.w < n - 2), left = row(L, 0, 1, CX - 210, 560, 88, { al: 'r' }), right = row(L, 1, 2, CX + 210, 560, 88), f = LOOK.focus(), late = right[0].s.b > q.brk[0] - 1; // 꼭 is sung right before the lights go: it comes at once and stays past the cut
+  g.save(); g.globalAlpha = 1 - smooth(pr(B, q.brk[0] - 0.45, q.brk[0] - 0.1)); sing(t, late ? [left] : [left, right], f, {}); g.restore();
+  if (late && B < q.brk[0]) sing(t, [right], LOOK.focus(620, 10, 0.25), {}); else if (late) afterglow(B, q.brk[0], () => sing(t, [right], LOOK.focus(620, 10, 0.25), {}));
   const k = accents(B, q.b0), c = o.c || C.white, glow = still ? 0.55 : 0.22 + 0.5 * Math.exp(-k.d * 2.2), W2 = w * 960; if (n > 3 && still) { const H2 = [...L.words[2]]; row(L, 2, 3, CX, 560, 88, { f: 'N' }).forEach((s, i) => { s.x = CX + (i ? 1 : -1) * (120 + W2); const v = LOOK.focus(300, 14)(t - s.s.t, s); if (v) put(s.s.c, 'N', 88, s.x, 560, { ...v, col: PAPER }); }); }
   fxClear(); if (w > 0.002) gap(CX - W2, CX + W2, 26 + 60 * w); if (w > 0.02) open.forEach((s, i) => { const v = LOOK.focus(400, 10, 0.4)(t - s.t, { f: 'N' }); if (v) put(s.c, 'N', 104, CX, CY + 38 + (i - 1) * 150, { ...v, w: 400, col: INK }); });
   const x = 1.7, H1 = 4.6; return { cam: { pos: [0, 1.75, lerp(-7.4, -6.4, q.l / 8)], pitch: 0.055 }, fx: fxc, fxg: 5, tubes: [...(still ? [] : box(4, x, H1, c, 0.16 + 0.22 * q.k)), ...(w > 0.01 ? [] : [tube([0, 0.02, 4], [0, still ? 9 : H1, 4], c, glow, 0.016 + 0.03 * glow, 1)])], a: { gloss: 1.2, haze: 1.2, ...BLACK, ...(o.a ? { bg0: mul(o.a.bg0, 1 - 0.94 * q.dark), bg1: mul(o.a.bg1, 1 - 0.94 * q.dark) } : {}) }, c: { shade: 0, halo: 0.2 * (1 - w), ...o.k }, hud: still ? { still: 1 } : {} };
@@ -192,6 +197,7 @@ function corridor(q) { // 네가 고른 꿈이 널 기다리니: frames of light
 function eightLamps(q) { // 해피 | 뉴 이 어 고 개 들 어 봐: the drums stop after the first word; every syllable starts its own lamp, eight in all
   const { t, B, L } = q, S = L.syl.filter((s) => s.w >= 1), cam = { pos: [0, 1.5, -8.2 + 0.1 * q.l], pitch: 0.02 };
   if (B < 144.7) { sing(t, [row(L, 0, 1, CX, 586, 120, { al: 'c' })], LOOK.carry(500, 760, 0.7)); return { cam: { pos: [0, 1.4, -7], pitch: 0.1 }, tubes: lights(F.gate(0), [0, 2.75, 5.2], C.lime, 0.4 + 0.6 * q.k, 0.03), a: { gloss: 1.1, haze: 1.1, ...TWO('#1B2BFF', '#0A12B8', 0.8, 0.5) }, c: { shade: 0.3 } }; }
+  afterglow(B, 144.7, () => sing(t, [row(L, 0, 1, CX, 586, 120, { al: 'c' })], LOOK.carry(500, 760, 0)));
   S.forEach((s, i) => { const x = proj([(i - 3.5) * 1.22, 0, 4], cam)[0], v = LOOK.focus(300, 12, 0.5)(t - s.t, { f: 'N' }); if (v) put(s.c, 'N', 62, x, 884, v); });
   return { cam, tubes: T8((i, u) => { const d = t - S[i].t; return tube([u * 1.22, 0.3, 4], [u * 1.22, 4.3, 4], C.ice, d < 0 ? 0 : 0.26 + 0.7 * Math.exp(-d * 5), 0.017, 1); }), a: { ...BLACK, gloss: 0.9 }, hud: { still: 1 } };
 }
@@ -237,9 +243,9 @@ function stairs(q) { // 한 걸음씩 쌓아 온 시간이: a step of light for 
   const tubes = T8((i) => { const e = at(when[i], B, 0.6), x = 0.4 + i * 0.36 + 0.6 * (1 - e), y = 0.12 + i * 0.52 + run * run * (2 + i * 0.6); return tube([x, y, 3 + i], [x + 4.9, y, 3 + i], C.gold, e * (0.26 + 0.5 * Math.exp(-Math.max(0, B - when[i]) * 1.6) + 0.22 * q.k + run * 0.6), 0.02); });
   g.globalAlpha = 1 - pr(B, 206.6, 207.4); sing(t, [row(L, 0, 2, 72, 452, 88, { f: 'N' }), row(L, 2, 5, 72, 568, 88, { f: 'N' })], LOOK.focus(300, 20, 0.8)); g.globalAlpha = 1; return { cam, tubes, a: { gloss: 1, rough: 0.35, haze: 1.2, bg0: [0.004, 0.005, 0.016], bg1: [0.003, 0.003, 0.008] }, c: { expo: 1 + 6 * Math.pow(run, 4), wash: mul(C.candle, 7 * Math.pow(run, 9)) } };
 }
-function air(q) { // 마침내 / 너를 / 데려갈 / 거야: white silence, a clock that counts down to the new year
-  const { t, B, L } = q, w = [0, 1, 2, 3].map((i) => beatsOf(L, i)), k = w.filter((b) => B >= b - 0.1).length - 1, m = q.l * 0.12, end = pr(B, 213.0, 214), wd = Math.max(0, k);
-  if (k >= 0) { const nx = k < 3 ? w[k + 1] - 0.08 : 214, out = smooth((B - nx + 0.22) / 0.22), f = LOOK.focus(300, 14, 0.55); g.globalAlpha = 1 - out; sing(t, [row(L, wd, wd + 1, CX, 548, 84, { al: 'c', f: 'N' })], (d, c) => { const v = f(d, c); if (v) v.b = Math.max(v.b, 10 * out); return v; }, { col: INK }); g.globalAlpha = 1; }
+function air(q) { // 마침내 / 너를 / 데려갈 거야: white silence, a clock that counts down to the new year
+  const { t, B, L } = q, w = [0, 1, 2].map((i) => beatsOf(L, i)), k = w.filter((b) => B >= b - 0.1).length - 1, m = q.l * 0.12, end = pr(B, 213.0, 214), wd = Math.max(0, k);
+  if (k >= 0) { const nx = k < 2 ? w[k + 1] - 0.08 : 214, out = smooth((B - nx + 0.22) / 0.22), f = LOOK.focus(300, 14, 0.55); g.globalAlpha = 1 - out; sing(t, [row(L, wd, wd < 2 ? wd + 1 : 4, CX, 548, 84, { al: 'c', f: 'N' })], (d, c) => { const v = f(d, c); if (v) v.b = Math.max(v.b, 10 * out); return v; }, { col: INK }); g.globalAlpha = 1; }
   print(clockAt(t, 0), CX, 646, { px: 26, al: 'c', col: INK, a: 0.75 * smooth((q.l - 0.4) / 0.6), ls: 0.04 });
   return { cam: { pos: [0, 1.8, -7] }, tubes: [tube([-9 + m, 0, 6], [-5 + m, 7, 6], C.sky, 2.6, 0.1), tube([5 - m, -2, 6], [9 - m, 4, 6], C.peach, 2.6 + 2 * end, 0.1)], a: { ...WHITE, soft: 1.1, haze: 0.7 }, c: { ...FILMW, ribs: 40, bend: 4, gx: [-0.1, 1.1] }, hud: { col: INK, still: 1, noclock: 1 } };
 }
@@ -251,7 +257,7 @@ function midnight(q) { // 2027: the drums are back
   return { cam: { pos: [0, 1.6, -7 + 0.2 * q.l], pitch: 0.05 }, tubes: T8((i, u) => tube([u8(u), 0, 6], [u8(u), 9, 6], C.candle, 0.4 + 0.5 * q.k, 0.03)), a: { gloss: 0.8, rough: 0.35, soft: 0.09, haze: 1.2, ...RISE() }, c: { shade: 0.2, vig: 0.3 }, hud: { sec: '2027.01.01' } };
 }
 function smile(q) { // 크게 웃어 봐: the sky holds its breath, a smile is drawn with one stroke
-  const { t, L } = q, S = L.syl.filter((s) => s.w >= 3), p = S.reduce((a, s) => a + outExpo((t - s.t + 0.04) / 0.3), 0) / S.length, half = 0.155; sing(t, [row(L, 3, 6, CX, 566, 92, { al: 'c', f: 'N' })], LOOK.focus(300, 16, 0.6));
+  const { t, B, L } = q, S = L.syl.filter((s) => s.w >= 3), p = S.reduce((a, s) => a + outExpo((t - s.t + 0.04) / 0.3), 0) / S.length, half = 0.155; afterglow(B, q.b0, () => sing(t, [row(L, 0, 3, CX, 586, 120, { al: 'c' })], LOOK.carry(340, 760, 0)), 0.25); sing(t, [row(L, 3, 6, CX, 566, 92, { al: 'c', f: 'N' })], LOOK.focus(300, 16, 0.6));
   return { cam: SC, tubes: [], a: { haze: 0.8, soft: 0.04, ...TWO('#0B1A44', '#3A1C4E', 0.5, 0.5), arc: [0, 0.02, 0.58, p * 2 * half], arcs: [0.5 + half - p * 2 * half, 0.34, 0.012], arcc: C.candle }, c: { shade: 0.2 }, hud: { still: 1 } };
 }
 const CORAL = rgb('#FF6250');
@@ -273,7 +279,7 @@ function shout(q) { // 함께 외쳐 봐: the call goes out, line by line
 /* ============================================================ DAWN, ENDING */
 function dawn(q) { // 새로운 하루가 / 시작돼: dark, a horizon, and the sun; the last three syllables in full silence
   const { t, B, L } = q, S = L.syl.filter((s) => s.w === 2), p = smooth(pr(B, 264.4, 270.6)), k = S.filter((s) => t >= s.t - 0.02).length, y = lerp(-1.5, -0.5, p), up = 0.02 + 0.98 * Math.pow(p, 1.6), wh = [0, 0.1, 0.35, 0.95][k];
-  if (k === 0) sing(t, [row(L, 0, 2, CX, 470, 88, { al: 'c', f: 'N' })], LOOK.focus(300, 26, 1.1), { col: '#FFF7EC', a: 1 - pr(B, 270.2, 270.8) }); else { const s = S[k - 1]; put(s.c, 'N', 120, CX, 480, { w: 400, col: INK }); }
+  if (k === 0) sing(t, [row(L, 0, 2, CX, 470, 88, { al: 'c', f: 'N' })], LOOK.focus(300, 26, 1.1), { col: '#FFF7EC', a: 1 - pr(B, 270.2, 270.8) }); else sing(t, [row(L, 2, 3, CX, 480, 120, { al: 'c', f: 'N' })], (d) => (d < -0.02 ? null : { w: 400 }), { col: INK });
   return { cam: { pos: [0, 1.5, -7] }, tubes: [tube([-16, 0.02, 9], [16, 0.02, 9], C.sun, 0.5 * (1 - pr(p, 0.25, 0.7)) * smooth(q.l / 1), 0.016, 1)], a: { haze: 1, gloss: 0, bg0: mul(rgb('#3D6FA8'), 1.1 * up), bg1: mul(rgb('#FF8A5C'), 1.3 * up), sun: [0, y, 0.55, 0.9 * Math.pow(p, 0.7) + 0.02], sunc: rgb('#FF9A4A') }, c: { vig: 0.3, shade: 0.1, expo: 1 + 0.5 * k, wash: [wh, wh * 0.95, wh * 0.9] }, hud: { still: 1, col: k ? INK : PAPER } };
 }
 function ending(q) { // a clear morning: eight short lines turn once more and become one
