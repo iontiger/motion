@@ -1,20 +1,24 @@
 'use strict';
 /* ============================================================
-   APP — 2D output, player (audio-clock synced), MP4 export
+   APP: output, player (audio-clock synced), MP4 export
    ============================================================ */
 const out = document.getElementById('out');
 out.width = W; out.height = H;
-const cv = document.createElement('canvas');
+const cv = document.createElement('canvas'); // the type layer: words on nothing
 cv.width = W; cv.height = H;
-g = cv.getContext('2d', { alpha: false });
+g = cv.getContext('2d');
 
 /* ---------------- output ---------------- */
-const out2d = out.getContext('2d');
-function renderAt(t) { drawFrame(clamp(t, 0, DUR - 1e-4)); out2d.drawImage(cv, 0, 0); }
+const out2d = out.getContext('2d', { alpha: false });
+const stageCv = document.createElement('canvas');
+stageCv.width = W; stageCv.height = H;
+let STAGE;
+try { STAGE = new Light(stageCv); STAGE.onrestore = () => { S.dirty = true; }; } catch (e) { console.warn(e); const c = document.createElement('canvas'); c.width = W; c.height = H; STAGE = new Flat(c); }
+function renderAt(t) { t = clamp(t, 0, DUR - 1e-4); STAGE.draw(drawFrame(t), t, cv); out2d.drawImage(STAGE.cv, 0, 0); }
 
 /* ---------------- fonts ---------------- */
 async function loadFonts() {
-  const faces = [['PretendardV', 'fonts/pretendard-sub.woff2', { weight: '45 920' }], ['GasoekV', 'fonts/gasoek-sub.woff2', {}], ['UnboundedV', 'fonts/unbounded-sub.woff2', { weight: '200 900' }]];
+  const faces = [['PretendardV', 'fonts/pretendard-sub.woff2', { weight: '45 920' }], ['SerifV', 'fonts/notoserif-sub.woff2', { weight: '200 600' }], ['MonoV', 'fonts/geistmono-sub.woff2', { weight: '400' }]];
   const tasks = faces.map(([fam, url, d]) => {
     try { const ff = new FontFace(fam, `url(${url})`, d); document.fonts.add(ff); return ff.load(); } catch (e) { return Promise.resolve(); }
   });
@@ -103,11 +107,11 @@ function loop() {
 }
 
 /* ---------------- export (WebCodecs → MP4) ---------------- */
-async function exportMP4(fps = 60, onProgress = () => {}, f0 = 0, f1 = null) {
+async function exportMP4(fps = 60, onProgress = () => {}, f0 = 0, f1 = null, bitrate = 16e6) {
   if (!window.VideoEncoder || !window.Mp4Muxer) throw new Error('이 브라우저는 WebCodecs MP4 내보내기를 지원하지 않습니다 (Chrome 권장).');
   const { Muxer, ArrayBufferTarget } = Mp4Muxer;
   // H.264 where the browser has it (Chrome); VP9-in-MP4 otherwise (e.g. open-source Chromium builds)
-  const base = { width: W, height: H, bitrate: 8e6, bitrateMode: 'variable', framerate: fps };
+  const base = { width: W, height: H, bitrate, bitrateMode: 'variable', framerate: fps };
   let vconf = null, vcodec = 'avc';
   for (const c of ['avc1.640033', 'avc1.64002A', 'vp09.00.40.08']) {
     const cand = c.startsWith('avc') ? { ...base, codec: c, avc: { format: 'avc' } } : { ...base, codec: c };
@@ -140,7 +144,7 @@ async function exportMP4(fps = 60, onProgress = () => {}, f0 = 0, f1 = null) {
   const px = new Uint8Array(4);
   for (let f = f0; f < fEnd; f++) {
     if (err) throw err;
-    renderAt(f / fps);
+    do { await STAGE.alive(); renderAt(f / fps); } while (STAGE.lost); // never encode a frame the browser took away
     const vf = new VideoFrame(out, { timestamp: Math.round((f * 1e6) / fps), duration: Math.round(1e6 / fps) });
     venc.encode(vf, { keyFrame: f % (fps * 2) === 0 });
     vf.close();
@@ -175,9 +179,9 @@ async function exportUI() {
 /* ---------------- headless hooks ---------------- */
 window.__renderAt = (t) => { renderAt(t); return true; };
 window.__frame = (t, q = 0.9) => { renderAt(t); return out.toDataURL('image/jpeg', q); };
-window.__startExport = (fps = 60, f0 = 0, f1 = null) => {
+window.__startExport = (fps = 60, f0 = 0, f1 = null, bitrate = 16e6) => {
   window.__progress = 0; window.__mp4 = null; window.__exportErr = null;
-  exportMP4(fps, (p) => (window.__progress = p), f0, f1)
+  exportMP4(fps, (p) => (window.__progress = p), f0, f1, bitrate)
     .then(async (b) => { window.__mp4 = new Uint8Array(await b.arrayBuffer()); })
     .catch((e) => (window.__exportErr = String(e && e.stack || e)));
   return true;
@@ -202,14 +206,14 @@ window.__audioStats = () => {
 window.__wavChunk = null;
 
 /* ---------------- boot ---------------- */
-const POSTER_T = 132.18; // the still preview: the title thrown at the viewer when the drums come back
+const POSTER_T = 132.2; // the still preview: midnight, 2027
 async function boot() {
   const qs = new URLSearchParams(location.search);
-  const st = $('status');
+  const st = $('status'), still = () => { drawFrame.bare = !qs.has('t'); renderAt(qs.has('t') ? S.offset : POSTER_T); drawFrame.bare = false; };
   st.textContent = '폰트 불러오는 중…';
   await loadFonts();
   S.offset = qs.has('t') ? parseFloat(qs.get('t')) : 0;
-  renderAt(qs.has('t') ? S.offset : POSTER_T);
+  still();
   S.dirty = false; // keep the still preview until the viewer plays or seeks
   window.__fontsReady = true;
   if (qs.has('noaudio')) { window.__ready = true; requestAnimationFrame(loop); return; }
@@ -226,7 +230,7 @@ async function boot() {
   st.textContent = '';
   document.body.classList.add('ready');
   window.__ready = true;
-  renderAt(qs.has('t') ? S.offset : POSTER_T);
+  still();
   S.dirty = false;
   requestAnimationFrame(loop);
 }

@@ -28,6 +28,7 @@ export async function launch({ port = 9333 + Math.floor(Math.random() * 400), wi
     '--enable-unsafe-webgpu',
     '--use-angle=swiftshader',
     '--enable-unsafe-swiftshader',
+    '--disable-gpu-watchdog', // software WebGL is slow; the watchdog would kill the context
     `--window-size=${width},${height}`,
     '--hide-scrollbars',
     '--mute-audio',

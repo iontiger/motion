@@ -1,6 +1,6 @@
 // Render the motion piece to MP4 using headless Chrome + WebCodecs.
 // usage: node tools/render-mp4.mjs [out.mp4] [fps] [firstFrame] [endFrame]
-// (a frame range renders one segment; join segments with ffmpeg concat and mux song.mp3 back in)
+// (a frame range renders one segment; join segments with ffmpeg concat and mux song.mp3 back in; MBPS=60 for a master to re-encode)
 import { launch } from './cdp.mjs';
 import { serve } from './serve.mjs';
 import { openSync, writeSync, closeSync } from 'node:fs';
@@ -20,7 +20,7 @@ try {
   await b.navigate(web.url + (process.env.QS || ''));
   await b.waitFor('window.__ready', 120000);
   const t0 = Date.now();
-  await b.evaluate(`window.__startExport(${fps}, ${f0}, ${f1})`);
+  await b.evaluate(`window.__startExport(${fps}, ${f0}, ${f1}, ${Number(process.env.MBPS || 16) * 1e6})`);
   let last = -1;
   for (;;) {
     await sleep(1000);
