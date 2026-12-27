@@ -65,8 +65,8 @@ function calendar(q) { // 달력 한 장 넘기는 소리: one page of light tur
   sing(t, [row(L, 0, 3, 1040, 500, 88), row(L, 3, 5, 1040, 612, 88)], LOOK.focus()); return { cam, tubes, a: { ...BLACK, gloss: 0.9, bg0: [0.004, 0.006, 0.014] }, c: {} };
 }
 function bowl(q) { // 식탁 위 따뜻한 떡국 한 그릇: a warm ring on a dark table
-  const { t, B, L } = q, N = 24, p = (k) => { const a = (k / N) * TAU - 1.2; return [-2.75 + Math.cos(a) * 2.05, 0.32, 3.4 + Math.sin(a) * 2.05]; }, a = accents(B, 24), lit = pr(B, 24, 25.1) * (N + 2), cam = { pos: [lerp(0.25, -0.1, q.l / 9.4), 2.5, -6], pitch: -0.12 };
-  const tubes = B < 24 ? [tube([-9, 0.05, 5], [9, 0.05, 5], C.amber, 0.13 * smooth(q.l / 0.6), 0.012, 1)] : Array.from({ length: N }, (_, i) => tube(p(i), p(i + 1), C.amber, clamp(lit - i) * (0.105 + 0.1 * q.k + (B > 28 ? 0.2 * (mod(i - a.v * 4.8, 24) < 8 ? 1 : 0) * Math.exp(-a.d * 1.2) : 0)), 0.02, 0.22));
+  const { t, B, L } = q, N = 36, p = (k) => { const a = (k / N) * TAU - 1.2; return [-2.75 + Math.cos(a) * 2.05, 0.32, 3.4 + Math.sin(a) * 2.05]; }, a = accents(B, 24), lit = pr(B, 24, 25.1) * (N + 2), cam = { pos: [lerp(0.25, -0.1, q.l / 9.4), 2.5, -6], pitch: -0.12 };
+  const tubes = B < 24 ? [tube([-9, 0.05, 5], [9, 0.05, 5], C.amber, 0.13 * smooth(q.l / 0.6), 0.012, 1)] : Array.from({ length: N }, (_, i) => tube(p(i), p(i + 1), C.amber, clamp(lit - i) * (0.07 + 0.067 * q.k + (B > 28 ? 0.133 * (mod(i - a.v * 7.2, 36) < 12 ? 1 : 0) * Math.exp(-a.d * 1.2) : 0)), 0.02, 0.22));
   sing(t, [row(L, 0, 2, 1040, 474, 88), row(L, 2, 6, 1040, 586, 88)], LOOK.focus()); return { cam, tubes, a: { gloss: 1.3, rough: 0.35, haze: 1.6, bg0: [0.007, 0.0035, 0.002], bg1: [0.004, 0.002, 0.001] } };
 }
 function heavy(q) { // 지난날의 무거운 마음도: lights come down, one on top of the other, and stay
@@ -83,8 +83,8 @@ function shore(q) { // 오늘만큼은 잠시 내려놔: one horizon; what is pu
 }
 function domino(q) { // 넘어져도 괜찮아, 다시 서면 돼
   const { t, B, L } = q, h = 3.3, cam = { pos: [0.2, 1.5, -7], pitch: 0.055, yaw: lerp(0.03, -0.03, q.l / 8) };
-  const tubes = T8((i) => { const x = -6.5 + i * 1.02, f = pr(B, 46.5 + i * 0.2, 47.5 + i * 0.2), an = 1.4 * Math.pow(f, 2.4) * (1 - inOut(pr(B, 50.35 + i * 0.2, 51.5 + i * 0.2))); return tube([x, 0.05, 4], [x + Math.sin(an) * h, 0.05 + Math.cos(an) * h, 4], C.ice, 0.2 + 0.24 * (1 - an / 1.4) + (B > 52 ? 0.5 * pulse(q, i, 0, 0.5, 0.6) : 0.15 * q.k), 0.02); });
-  sing(t, [row(L, 0, 2, 1090, 372, 88), row(L, 2, 5, 1090, 484, 88)], LOOK.focus()); return { cam, tubes, a: { gloss: 1, bg0: [0.006, 0.009, 0.022], bg1: [0.003, 0.004, 0.009] } };
+  const tubes = T8((i) => { const x = -7.4 + i * 1.02, f = pr(B, 46.5 + i * 0.2, 47.5 + i * 0.2), an = 1.4 * Math.pow(f, 2.4) * (1 - inOut(pr(B, 50.35 + i * 0.2, 51.5 + i * 0.2))); return tube([x, 0.05, 4], [x + Math.sin(an) * h, 0.05 + Math.cos(an) * h, 4], C.ice, 0.2 + 0.24 * (1 - an / 1.4) + (B > 52 ? 0.5 * pulse(q, i, 0, 0.5, 0.6) : 0.15 * q.k), 0.02); });
+  sing(t, [row(L, 0, 2, 1180, 372, 88), row(L, 2, 5, 1180, 484, 88)], LOOK.focus()); return { cam, tubes, a: { gloss: 1, bg0: [0.006, 0.009, 0.022], bg1: [0.003, 0.004, 0.009] } };
 }
 function road(q) { // 느린 걸음도 길을 만들 테니: a slow walk between lamps, the words stand on the way
   const { t, B, L } = q, walk = (b) => -7 + (b - 54.4) * 1.3 + 10 * Math.pow(pr(b, 60.2, 63.8), 3), z0 = walk(B), cam = { pos: [0.25 * Math.sin(B * 0.4), 1.35, z0], yaw: 0.015 * Math.sin(B * 0.5) }, tubes = [], n0 = Math.ceil((z0 + 0.6) / 3.4);
@@ -110,7 +110,7 @@ function near(q) { // 네가 바라던 날이 가까워져: the lights come clos
   return { cam: { pos: [0, 1.5, -7], pitch: 0.06 }, tubes, a: { gloss: 0.9, rough: 0.35, haze: 0.8, ...TWO('#FF2A14', '#C4100A', 1.05, 0.75), ...o.a }, c: { shade: 0.15, vig: 0.4, ...o.k } };
 }
 function bars(q) { // 좌절하지 마 / 끝난 게 아냐: ink on paper, red bars that keep their ground
-  const { t, B, L, o } = q, a = accents(B, q.b0), SP = [0.62, 0.36, 0.9, 0.48, 0.74, 0.3], s = lerp(SP[mod(a.n - 1, 6)], SP[mod(a.n, 6)], a.v - a.n), x0 = 5.0, R = [row(L, 0, o.cut || 2, 72, 520, 108), row(L, o.cut || 2, 9, 72, 650, 108)];
+  const { t, B, L, o } = q, a = accents(B, q.b0), SP = [0.6, 0.36, 0.74, 0.46, 0.66, 0.3], s = lerp(SP[mod(a.n - 1, 6)], SP[mod(a.n, 6)], a.v - a.n), x0 = 5.0, R = [row(L, 0, o.cut || 2, 72, 520, 108), row(L, o.cut || 2, 9, 72, 650, 108)];
   for (const r of R) band(r, () => sing(t, [r], LOOK.lift(620, 0.55), { col: INK }));
   return { cam: { pos: [0, 1.6, -7], pitch: 0.06 }, tubes: T8((i, u) => tube([x0 + u * s, -8, 4], [x0 + u * s, 12, 4], o.c || C.red, (0.8 + 0.5 * q.k) * at(q.b0 + i * 0.06, B, 0.4), 0.05)), a: { ...WHITE, core: 1, haze: 0.4, bg0: [1.25, 1.24, 1.21], bg1: [1.04, 1.02, 0.99], ...o.a }, c: { ...FILMW, expo: 1.6, ...o.k }, hud: { col: INK } };
 }
@@ -151,7 +151,7 @@ function dance(q) { // bars: [move, look, words, colour of the words]; the words
   const { B, o } = q, n = clamp(Math.floor((B - q.b0) / 4), 0, o.bars.length - 1), b0 = q.b0 + n * 4, [mv, look, say, ink] = o.bars[n], a = accents(B, b0), S = o.looks[look], col = ink || S.col, l = B - b0, flat = S.flat;
   const P = STEP[mv](a.v, B, b0), hit = Math.exp(-a.d * 2.4), eight = Math.floor(l * 2) % 8;
   const e = T8((i) => (mv === 'up' ? Math.pow(Math.sin(Math.PI * clamp((P[i][0][1] + 2.7) / 5.4)), 0.7) : 1) * (0.3 + 0.32 * q.k + 0.6 * hit * ((i * 3 + a.n * 2) % 8 < 4 ? 1 : 0.25)));
-  if (say === 'name' || say === 'mid') { const W8 = T8((i) => 0.12 + 0.88 * (i === mod(a.n * 3, 8) ? hit : i === mod(a.n * 3 - 3, 8) && a.n ? 1 - outExpo(a.d / 0.5) : 0)); const mid = say === 'mid'; wide('OCTET UP', CX, mid ? 514 : 902, { em: mid ? 56 : 92, total: mid ? 300 : 590, w: W8, h: 0.3, tr: 0.07, col }); }
+  if (say === 'name' || say === 'mid') { const W8 = T8((i) => 0.12 + 0.88 * (i === mod(a.n * 3, 8) ? hit : i === mod(a.n * 3 - 3, 8) && a.n ? 1 - outExpo(a.d / 0.5) : 0)); const mid = say === 'mid'; wide('OCTET UP', CX, mid ? 514 : 902, { em: mid ? 50 : 92, total: mid ? 266 : 590, w: W8, h: 0.3, tr: 0.07, col }); }
   if (say === 'count') T8((i, u) => print(String(i + 1), CX + u * 92, 890, { px: 30, al: 'c', col, a: i === eight ? 1 : 0.22 }));
   return { cam: { pos: [Math.sin(l * 0.12) * (flat ? 0 : 1.2), 2.2 + (flat ? 0.6 : 0), lerp(-7.6, -7.1, l / 4)], yaw: flat ? 0 : -Math.sin(l * 0.12) * 0.1, pitch: flat ? -0.03 : 0.015 }, tubes: lights(P, [0, flat ? 3.1 : 2.75, 4.2], S.c, (i) => e[i], S.r || 0.026), a: { ...BLACK, gloss: flat ? 0 : 1.1, rough: 0.3, haze: 1.1, ...S.a }, c: { ...S.k }, hud: { col: S.col } };
 }

@@ -107,11 +107,11 @@ function loop() {
 }
 
 /* ---------------- export (WebCodecs → MP4) ---------------- */
-async function exportMP4(fps = 60, onProgress = () => {}, f0 = 0, f1 = null, bitrate = 16e6) {
+async function exportMP4(fps = 60, onProgress = () => {}) {
   if (!window.VideoEncoder || !window.Mp4Muxer) throw new Error('이 브라우저는 WebCodecs MP4 내보내기를 지원하지 않습니다 (Chrome 권장).');
   const { Muxer, ArrayBufferTarget } = Mp4Muxer;
   // H.264 where the browser has it (Chrome); VP9-in-MP4 otherwise (e.g. open-source Chromium builds)
-  const base = { width: W, height: H, bitrate, bitrateMode: 'variable', framerate: fps };
+  const base = { width: W, height: H, bitrate: 20e6, bitrateMode: 'variable', framerate: fps };
   let vconf = null, vcodec = 'avc';
   for (const c of ['avc1.640033', 'avc1.64002A', 'vp09.00.40.08']) {
     const cand = c.startsWith('avc') ? { ...base, codec: c, avc: { format: 'avc' } } : { ...base, codec: c };
@@ -140,16 +140,15 @@ async function exportMP4(fps = 60, onProgress = () => {}, f0 = 0, f1 = null, bit
     const ad = new AudioData({ format: 'f32-planar', sampleRate: sr, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round((i / sr) * 1e6), data });
     aenc.encode(ad); ad.close();
   }
-  const N = Math.round(DUR * fps), fEnd = f1 == null ? N : Math.min(N, f1);
-  const px = new Uint8Array(4);
-  for (let f = f0; f < fEnd; f++) {
+  const N = Math.round(DUR * fps);
+  for (let f = 0; f < N; f++) {
     if (err) throw err;
     do { await STAGE.alive(); renderAt(f / fps); } while (STAGE.lost); // never encode a frame the browser took away
     const vf = new VideoFrame(out, { timestamp: Math.round((f * 1e6) / fps), duration: Math.round(1e6 / fps) });
     venc.encode(vf, { keyFrame: f % (fps * 2) === 0 });
     vf.close();
     if (venc.encodeQueueSize > 6) await new Promise((r) => { const chk = () => (venc.encodeQueueSize <= 2 ? r() : setTimeout(chk, 1)); chk(); });
-    if (f % 15 === 0) { onProgress((f - f0) / (fEnd - f0)); await new Promise((r) => setTimeout(r, 0)); }
+    if (f % 15 === 0) { onProgress(f / N); await new Promise((r) => setTimeout(r, 0)); }
   }
   await venc.flush(); await aenc.flush();
   if (err) throw err;
@@ -178,20 +177,7 @@ async function exportUI() {
 
 /* ---------------- headless hooks ---------------- */
 window.__renderAt = (t) => { renderAt(t); return true; };
-window.__frame = (t, q = 0.9) => { renderAt(t); return out.toDataURL('image/jpeg', q); };
-window.__startExport = (fps = 60, f0 = 0, f1 = null, bitrate = 16e6) => {
-  window.__progress = 0; window.__mp4 = null; window.__exportErr = null;
-  exportMP4(fps, (p) => (window.__progress = p), f0, f1, bitrate)
-    .then(async (b) => { window.__mp4 = new Uint8Array(await b.arrayBuffer()); })
-    .catch((e) => (window.__exportErr = String(e && e.stack || e)));
-  return true;
-};
-window.__chunk = (i, size) => {
-  const a = window.__mp4.subarray(i, i + size);
-  let s = '';
-  for (let k = 0; k < a.length; k += 32768) s += String.fromCharCode.apply(null, a.subarray(k, k + 32768));
-  return btoa(s);
-};
+window.__frame = async (t, q = 0.9) => { do { await STAGE.alive(); renderAt(t); } while (STAGE.lost); return out.toDataURL('image/jpeg', q); };
 window.__audioStats = () => {
   const b = S.buf, sr = b.sampleRate, L = b.getChannelData(0), R = b.getChannelData(Math.min(1, b.numberOfChannels - 1));
   const res = { duration: b.length / sr, sampleRate: sr, channels: b.numberOfChannels, sections: {} };

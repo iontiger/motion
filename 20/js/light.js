@@ -2,14 +2,14 @@
 /* ============================================================
    LIGHT: line lights in haze over a wet floor, reeded glass and film, in WebGL2.
    Pass A draws the lights at half size; pass C adds glass, type, halation and grain.
-   State: { tubes: [{ a, b, c, i, r }] (max 24), cam, a: {pass A uniforms}, c: {pass C uniforms}, fx: 2D canvas or null }
+   State: { tubes: [{ a, b, c, i, r }] (max 36), cam, a: {pass A uniforms}, c: {pass C uniforms}, fx: 2D canvas or null }
    ============================================================ */
 const VS = `#version 300 es
 in vec2 p; out vec2 uv; void main(){ uv = p*.5+.5; gl_Position = vec4(p,0.,1.); }`;
 
 const FA = `#version 300 es
 precision highp float; in vec2 uv; out vec4 o;
-uniform vec2 R; uniform float T; uniform int N; uniform vec4 A[24], B[24], C[24];
+uniform vec2 R; uniform float T; uniform int N; uniform vec4 A[36], B[36], C[36];
 uniform vec3 ro, bg0, bg1, sunc; uniform mat3 cam; uniform vec4 sun; uniform sampler2D NZ;
 uniform float foc, haze, fog, gloss, rough, key, soft, core; uniform vec4 arc; uniform vec3 arcs, arcc; // arc: centre, radius (half heights), sweep; arcs: start (turns, clockwise from the top), brightness, line radius
 float fbm(vec2 p){ return texture(NZ, p/8.).r; }
@@ -152,7 +152,7 @@ class Light {
   }
   draw(s, t, text) {
     if (this.lost) return;
-    const gl = this.gl, V = s.tubes.filter((q) => q.i > 0.002).slice(0, 24), A = new Float32Array(96), B = new Float32Array(96), C = new Float32Array(96), b = basis(s.cam), up = (unit, src) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); };
+    const gl = this.gl, V = s.tubes.filter((q) => q.i > 0.002).slice(0, 36), A = new Float32Array(144), B = new Float32Array(144), C = new Float32Array(144), b = basis(s.cam), up = (unit, src) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); };
     V.forEach((q, i) => { A.set(q.a, i * 4); A[i * 4 + 3] = q.r || 0.022; B.set(q.b, i * 4); C.set(q.c, i * 4); C[i * 4 + 3] = q.i; });
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.fb); gl.viewport(0, 0, this.aw, this.ah); gl.useProgram(this.A.p);
     this.set(this.A, { R: [this.aw, this.ah], T: t, N: V.length, NZ: 3, A, B, C, ro: b.pos, cam: new Float32Array([...b.rt, ...b.up, ...b.fw]), foc: b.foc, ...A0, ...s.a });
