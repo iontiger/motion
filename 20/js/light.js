@@ -68,7 +68,8 @@ void main(){
   c*=1.-shade*smoothstep(0.,.75,b.a); c=aces(c*expo+wash); c=mix(c,1.-c,inv);
   c=c*(1.-t.a)+t.rgb; c+=b.rgb*hal*halo*(1.-t.a*.6);
   vec2 v=uv-.5; c*=1.-vig*dot(v,v)*1.6; c=mix(c,vec3(1.),white);
-  ivec2 q=ivec2(gl_FragCoord.xy); float g=texelFetch(NZ,(q+ivec2(fract(T*7.13)*251.,fract(T*3.77)*241.))&255,0).a+texelFetch(NZ,(q+ivec2(fract(T*5.31)*239.,fract(T*9.17)*233.))&255,0).a-1.;
+  // grain: two turned layers of noise, about 1.6 px coarse like film (single-pixel noise looks digital and no encoder keeps it)
+  vec2 q=gl_FragCoord.xy; float g=texture(NZ,(mat2(.8,.6,-.6,.8)*q*.62+vec2(fract(T*7.13)*251.,fract(T*3.77)*241.))/256.).a+texture(NZ,(mat2(.6,-.8,.8,.6)*q*.58+vec2(fract(T*5.31)*239.,fract(T*9.17)*233.))/256.).a-1.;
   float lm=clamp(dot(c,vec3(.3,.59,.11)),0.,1.); c+=g*grain*(.35+.65*sqrt(lm*(1.-lm)*4.)); o=vec4(c,1.);
 }`;
 

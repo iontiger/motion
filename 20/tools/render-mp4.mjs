@@ -19,8 +19,9 @@ try {
   await b.waitFor('window.__fontsReady', 60000);
   const total = Math.round((await b.evaluate('DUR')) * fps), f0 = Number(process.argv[4] || 0), f1 = Math.min(total, Number(process.argv[5] || total)), t0 = Date.now();
   const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(fps), '-i', '-', ...(ranged ? [] : ['-i', join(root, 'audio', 'song.mp3'), '-c:a', 'aac', '-b:a', '256k', '-t', String(total / fps)]),
-    '-vf', 'scale=in_color_matrix=bt601:in_range=pc:out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'medium', '-profile:v', 'high', '-level', '4.2', '-crf', process.env.CRF || '22', '-maxrate', '36M', '-bufsize', '72M', '-g', String(fps * 2),
-    '-x264-params', 'aq-mode=3:aq-strength=0.8:deblock=-1,-1:psy-rd=1.0,0.15:colorprim=bt709:transfer=bt709:colormatrix=bt709', '-movflags', '+faststart', outPath], { stdio: ['pipe', 'inherit', 'inherit'] });
+    '-vf', 'scale=in_color_matrix=bt601:in_range=pc:out_color_matrix=bt709:out_range=tv:flags=bicubic+accurate_rnd+full_chroma_int,format=yuv420p', '-c:v', 'libx264', '-preset', 'medium', '-profile:v', 'high', '-level', '4.2', '-crf', process.env.CRF || '22', '-maxrate', '45M', '-bufsize', '60M', '-g', String(fps * 2),
+    // no mbtree and nearly equal I/P/B quality: otherwise the film grain fades between key frames and jumps back every two seconds
+    '-x264-params', 'mbtree=0:qcomp=0.75:deadzone-inter=6:deadzone-intra=6:aq-mode=3:aq-strength=0.5:psy-rd=1.0,0.2:ipratio=1.1:pbratio=1.1:deblock=-2,-2:colorprim=bt709:transfer=bt709:colormatrix=bt709', '-movflags', '+faststart', outPath], { stdio: ['pipe', 'inherit', 'inherit'] });
   const done = once(ff, 'close');
   for (let f = f0; f < f1; f++) {
     const jpg = Buffer.from((await b.evaluate(`__frame(${f} / ${fps}, 0.97)`)).split(',')[1], 'base64');
