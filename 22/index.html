@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>연말 시장 점검 · 선 하나로 잇는 차트</title>
+<meta name="description" content="2026년 마지막 날의 시장 글을 차트로 풀었습니다. 연준 의사록, 미국 금리, S&P 500, 성장주, 달러, 한국 물가, 1월 일정 (2분 48초).">
+<meta property="og:type" content="website">
+<meta property="og:title" content="연말 시장 점검 · 선 하나로 잇는 차트">
+<meta property="og:description" content="연준 의사록부터 한국 물가까지, 선 하나가 차트로 모습을 바꾸며 설명한다.">
+<meta property="og:image" content="https://iontiger.github.io/motion/22/poster.jpg">
+<meta property="og:url" content="https://iontiger.github.io/motion/22/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#E3E6E4">
+<style>
+  @font-face { font-family: "Yearend"; src: url(fonts/yearend-sans.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+  :root {
+    --bg: #E3E6E4;
+    --panel: #F1F3F1;
+    --line: #B9C1C2;
+    --ink: #141B33;
+    --dim: rgba(20, 27, 51, 0.68);
+    --accent: #CF3327;
+    --font: "Yearend", "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 14px; padding: 16px; min-height: 100vh;
+  }
+  header {
+    width: min(100%, calc((100vh - 170px) * 16 / 9), 1600px);
+    display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap;
+  }
+  header h1 { margin: 0; font: 700 24px/1 var(--font); }
+  header span { font-size: 12px; font-weight: 400; color: var(--dim); }
+  #stage {
+    position: relative;
+    width: min(100%, calc((100vh - 170px) * 16 / 9), 1600px);
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: #10141D;
+  }
+  #stage:fullscreen { width: 100vw; height: 100vh; border-radius: 0; aspect-ratio: auto; background: #000; }
+  #out { display: block; width: 100%; height: 100%; object-fit: contain; cursor: pointer; }
+  #overlay {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 14px; padding-bottom: 2.6%;
+    background: rgba(227, 230, 228, .10);
+    transition: opacity .35s ease;
+  }
+  #overlay.hidden { opacity: 0; pointer-events: none; }
+  #bigPlay {
+    width: clamp(60px, 7vw, 88px); aspect-ratio: 1; border-radius: 50%;
+    border: 1.5px solid var(--ink); background: rgba(241, 243, 241, .55); color: var(--ink); cursor: pointer;
+    display: grid; place-items: center;
+    opacity: .4; pointer-events: none; transition: opacity .3s, background .25s, color .25s;
+  }
+  body.ready #bigPlay { opacity: 1; pointer-events: auto; }
+  body.ready #status { display: none; }
+  #bigPlay:hover { background: var(--ink); color: #E3E6E4; }
+  #bigPlay svg { width: 38%; height: 38%; margin-left: 8%; fill: currentColor; }
+  .ov-sub { font-size: clamp(10px, 1.1vw, 13px); font-weight: 500; color: var(--ink); text-align: center; }
+  #status { font-size: 12px; font-weight: 500; color: var(--ink); min-height: 1em; }
+  .controls {
+    width: min(100%, calc((100vh - 170px) * 16 / 9), 1600px);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .controls button {
+    flex: none; height: 40px; min-width: 40px; padding: 0 13px;
+    border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+    font: 500 13px var(--font); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .controls button:hover { border-color: var(--ink); }
+  .controls button svg { width: 16px; height: 16px; fill: currentColor; }
+  #btnPlay[data-state="play"] .i-pause, #btnPlay[data-state="pause"] .i-play { display: none; }
+  #btnExport { background: var(--ink); color: #E3E6E4; border-color: var(--ink); }
+  #time { font-size: 12px; font-weight: 500; color: var(--dim); white-space: nowrap; min-width: 92px; text-align: center; font-variant-numeric: tabular-nums; }
+  .track { position: relative; flex: 1; min-width: 80px; height: 40px; display: flex; align-items: center; }
+  #scrub { -webkit-appearance: none; appearance: none; width: 100%; height: 2px; margin: 0;
+    background: linear-gradient(90deg, var(--accent) var(--p, 0%), rgba(20,27,51,.22) var(--p, 0%)); cursor: pointer; }
+  #scrub::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; border-radius: 50%; background: var(--ink); border: 0; }
+  #scrub::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: var(--ink); border: 0; }
+  #marks { position: absolute; left: 0; right: 0; top: 0; height: 12px; pointer-events: none; }
+  .mark { position: absolute; top: -6px; transform: translateX(-50%); pointer-events: auto; white-space: nowrap;
+    font: 500 10px var(--font) !important; color: var(--dim) !important; background: none !important; border: 0 !important; box-shadow: none !important;
+    height: 14px !important; min-width: 0 !important; padding: 0 2px !important; }
+  .mark:first-child { transform: none; }
+  .mark:hover { color: var(--ink) !important; transform: translateX(-50%); }
+  .mark:first-child:hover { transform: none; }
+  #exportModal { position: fixed; inset: 0; background: rgba(0,0,0,.7); display: grid; place-items: center; z-index: 10; }
+  #exportModal.hidden { display: none; }
+  .ex-card { width: min(420px, calc(100vw - 32px)); background: var(--panel); color: var(--ink); border: 1px solid var(--line); padding: 22px; }
+  .ex-card h2 { margin: 0 0 6px; font: 600 18px var(--font); }
+  .ex-card p { margin: 0 0 16px; font-size: 13px; color: rgba(20,27,51,.75); }
+  .ex-track { height: 2px; background: rgba(20,27,51,.22); overflow: hidden; }
+  #exportBar { height: 100%; width: 0; background: var(--accent); }
+  #exportLabel { margin-top: 10px; font-size: 12px; font-weight: 500; color: rgba(20,27,51,.75); }
+  footer { width: min(100%, calc((100vh - 170px) * 16 / 9), 1600px); font-size: 11px; color: var(--dim); line-height: 1.6; }
+  footer a { color: var(--ink); }
+  @media (max-width: 640px) {
+    #marks, .ov-sub { display: none; }
+    #overlay { gap: 6px; padding-bottom: 10px; }
+    #bigPlay { width: 46px; }
+    .controls { flex-wrap: wrap; }
+    .track { order: -1; flex-basis: 100%; }
+    .controls .lbl { display: none; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1>연말 시장 점검</h1>
+    <span>2분 48초</span>
+  </header>
+
+  <div id="stage">
+    <canvas id="out" width="1920" height="1080" aria-label="선 하나가 음악에 맞춰 차트로 모습을 바꾸며 연말 시장 상황을 설명하는 영상"></canvas>
+    <div id="overlay">
+      <button id="bigPlay" aria-label="재생">
+        <svg viewBox="0 0 24 24"><path d="M5 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 5 3.5z"/></svg>
+      </button>
+      <div class="ov-sub">사운드를 켜고 보세요 · SPACE 재생/정지 · ←/→ 한 마디 이동 · F 전체화면</div>
+      <div id="status">불러오는 중…</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button id="btnPlay" data-state="play" aria-label="재생">
+      <svg class="i-play" viewBox="0 0 24 24"><path d="M6 4v16l14-8z"/></svg>
+      <svg class="i-pause" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+    </button>
+    <button id="btnRestart" aria-label="처음부터">
+      <svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>
+    </button>
+    <div id="time">0:00 / 2:48</div>
+    <div class="track">
+      <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="재생 위치">
+      <div id="marks"></div>
+    </div>
+    <button id="btnFull" aria-label="전체화면">
+      <svg viewBox="0 0 24 24"><path d="M4 9V4h5v2H6v3zm10-5h6v5h-2V6h-4zM4 15h2v3h3v2H4zm14 3v-3h2v5h-6v-2z"/></svg>
+    </button>
+    <button id="btnExport"><svg viewBox="0 0 24 24"><path d="M12 3v11l4-4 1.4 1.4L12 17.8 6.6 11.4 8 10l4 4V3zM4 19h16v2H4z"/></svg><span class="lbl">MP4 저장</span></button>
+  </div>
+
+  <footer>
+    원문: 「같이 걸을까」에 실린 시장 글(2026.12.31). 본문의 수치는 원문 그대로이고, 10년물 금리·S&amp;P 500·달러지수·한국 물가 그래프는 원문 차트 이미지에서 읽은 근사값입니다. 금리차는 원문의 기준금리로 계산했습니다. 음악: Octet Up, 아울러 (made with Suno). 정보를 정리한 영상이며 투자 권유가 아닙니다. 폰트: SUIT를 쓰는 글자만 추린 수정본 (SIL OFL).
+  </footer>
+
+  <div id="exportModal" class="hidden">
+    <div class="ex-card">
+      <h2>MP4로 저장 중</h2>
+      <p>1920×1080 · 60fps · H.264 + AAC. 영상을 프레임 단위로 다시 렌더링하고 음악을 함께 담습니다. 2분 48초 분량이라 몇 분 걸릴 수 있어요.</p>
+      <div class="ex-track"><div id="exportBar"></div></div>
+      <div id="exportLabel">준비 중…</div>
+    </div>
+  </div>
+
+  <script src="vendor/mp4-muxer.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/scenes.js"></script>
+  <script src="js/frame.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
